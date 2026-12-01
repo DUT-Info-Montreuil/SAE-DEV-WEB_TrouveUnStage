@@ -1,0 +1,71 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+}
+
+.entete {
+    background: #fff;
+    border-bottom: 1px solid #ccc;
+    text-align: center;
+    padding: 1rem;
+}
+.entete h1 { margin: 0; letter-spacing: 2px; }
+
+.conteneur { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
+
+.filtres, .resultats {
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.filtres h2, .resultats h2 { margin-top: 0; font-size: 1.1rem; }
+
+.filtres-cases { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+.filtres-dept { margin-bottom: 1rem; }
+.filtres-actions { display: flex; align-items: center; gap: 1rem; }
+
+button {
+    padding: .5rem 1.25rem;
+    border: 1px solid #333;
+    background: #fff;
+    cursor: pointer;
+}
+button:hover { background: #eee; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #ccc; padding: .5rem; text-align: left; }
+th { background: #eef1f5; }
+
+.vide { color: #666; font-style: italic; }
+
+#logo { height: 60px; }
+
+.aide { margin: 0 0 .75rem; color: #666; font-size: .9rem; }
+.table-defilante { overflow-x: auto; }
+
+.ligne-cliquable { cursor: pointer; }
+.ligne-cliquable:hover, .ligne-cliquable:focus { background: #eef6ff; outline: none; }
+.ligne-cliquable .nom { font-weight: bold; }
+
+/* Fenêtre de détail d'une entreprise */
+dialog#fiche {
+    width: min(600px, 92vw);
+    max-height: 85vh;
+    overflow-y: auto;
+    border: 1px solid #333;
+    padding: 1.25rem 1.5rem;
+}
+dialog#fiche::backdrop { background: rgba(0, 0, 0, .5); }
+dialog#fiche h2 { margin: 0 2rem 1rem 0; font-size: 1.3rem; }
+.fiche-fermer { position: absolute; top: .5rem; right: .5rem; margin: 0; }
+.fiche-fermer button { padding: .25rem .6rem; }
+#fiche-infos { margin: 0; }
+#fiche-infos dt { font-weight: bold; margin-top: .75rem; color: #444; }
+#fiche-infos dd { margin: .15rem 0 0; word-break: break-word; }
+.non-renseigne { color: #999; font-style: italic; }
