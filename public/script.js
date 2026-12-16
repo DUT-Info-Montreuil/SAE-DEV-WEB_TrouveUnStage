@@ -1,13 +1,14 @@
-// Fenêtre de détail d'une entreprise : s'ouvre au clic sur une ligne du tableau.
 (function () {
     const brut = document.getElementById('donnees-entreprises');
     const fenetre = document.getElementById('fiche');
     if (!brut || !fenetre) return;
 
+    // La fenêtre de détail est un modal Bootstrap
+    const modale = bootstrap.Modal.getOrCreateInstance(fenetre);
+
     const parId = {};
     JSON.parse(brut.textContent).forEach(function (ent) { parId[ent.id] = ent; });
 
-    // [libellé, clé dans les données, type d'affichage]
     const champs = [
         ['SIREN', 'siren', 'texte'],
         ['Siège', 'siege', 'texte'],
@@ -28,7 +29,7 @@
     function creerValeur(valeur, type) {
         if (!valeur || !valeur.trim()) {
             const vide = document.createElement('span');
-            vide.className = 'non-renseigne';
+            vide.className = 'text-secondary fst-italic';
             vide.textContent = 'Non renseigné';
             return vide;
         }
@@ -60,17 +61,19 @@
 
         champs.forEach(function (champ) {
             const dt = document.createElement('dt');
+            dt.className = 'col-sm-4';
             dt.textContent = champ[0];
             const dd = document.createElement('dd');
+            dd.className = 'col-sm-8';
             dd.appendChild(creerValeur(ent[champ[1]], champ[2]));
             liste.appendChild(dt);
             liste.appendChild(dd);
         });
 
-        fenetre.showModal();
+        modale.show();
     }
 
-    document.querySelectorAll('tr.ligne-cliquable').forEach(function (ligne) {
+    document.querySelectorAll('.carte-entreprise').forEach(function (ligne) {
         ligne.addEventListener('click', function (ev) {
             if (ev.target.closest('a')) return; // un clic sur un lien ne doit pas ouvrir la fiche
             ouvrir(ligne.dataset.id);
@@ -78,10 +81,5 @@
         ligne.addEventListener('keydown', function (ev) {
             if (ev.key === 'Enter') ouvrir(ligne.dataset.id);
         });
-    });
-
-    // Clic en dehors de la fenêtre = fermeture
-    fenetre.addEventListener('click', function (ev) {
-        if (ev.target === fenetre) fenetre.close();
     });
 })();

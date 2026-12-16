@@ -1,12 +1,6 @@
 <?php
+class Entreprise {
 
-namespace Model;
-
-/**
- * Représente une entreprise de la base (table entreprise).
- */
-class Entreprise
-{
     public function __construct(
         public int $id,
         public string $nom,
@@ -20,17 +14,13 @@ class Entreprise
         public ?string $site,
         public ?string $lienPageCarriere,
         public ?string $lienGmaps,
-        public array $departements = []
+        public ?string $departement
     ) {
     }
 
-    /**
-     * Construit une entreprise à partir d'une ligne SQL.
-     */
-    public static function depuisLigne(array $l): self
-    {
+    public static function depuisLigne(array $l): self {
         return new self(
-            (int) $l['id'],
+            (int)$l['id'],
             $l['nom'],
             $l['siren'] ?? null,
             $l['siege'] ?? null,
@@ -42,15 +32,20 @@ class Entreprise
             $l['site'] ?? null,
             $l['lien_page_carriere'] ?? null,
             $l['lien_gmaps'] ?? null,
-            !empty($l['departements']) ? explode(', ', $l['departements']) : []
+            $l['departement'] ?? null
         );
     }
 
-    /**
-     * Données complètes de la fiche, destinées à la fenêtre de détail (JSON).
-     */
-    public function versFiche(): array
-    {
+    public function departementAffiche(array $noms): string {
+        if ($this->departement === null) {
+            return '';
+        }
+        return isset($noms[$this->departement])
+            ? $this->departement . ' - ' . $noms[$this->departement]
+            : $this->departement;
+    }
+
+    public function versFiche(array $noms): array {
         return [
             'id'           => $this->id,
             'nom'          => $this->nom,
@@ -58,7 +53,7 @@ class Entreprise
             'siege'        => $this->siege,
             'codePostal'   => $this->codePostal,
             'secteur'      => trim(($this->codeNaf ?? '') . ' ' . ($this->libelleNaf ?? '')),
-            'departements' => implode(', ', $this->departements),
+            'departements' => $this->departementAffiche($noms),
             'email'        => $this->email,
             'telephone'    => $this->telephone,
             'site'         => $this->site,

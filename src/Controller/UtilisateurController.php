@@ -1,6 +1,4 @@
 <?php
-// Le contrôleur reçoit les actions, vérifie les formulaires,
-// appelle le modèle (UtilisateurBD) puis affiche la bonne vue.
 class UtilisateurController {
 
     private UtilisateurBD $bd;
@@ -9,19 +7,16 @@ class UtilisateurController {
         $this->bd = $bd;
     }
 
-    // Redirige vers une autre action du routeur.
     private function rediriger(string $action): void {
         header('Location: index.php' . ($action !== '' ? '?action=' . $action : ''));
         exit;
     }
 
-    // Enregistre un message d'erreur en session et revient sur la page indiquée.
     private function refuser(string $message, string $action): void {
         $_SESSION['erreur'] = $message;
         $this->rediriger($action);
     }
 
-    // ---------- Pages ----------
 
     public function accueil(): void {
         require __DIR__ . '/../View/accueil.php';
@@ -44,7 +39,6 @@ class UtilisateurController {
         require __DIR__ . '/../View/inscription_entreprise.php';
     }
 
-    // ---------- Inscription ----------
 
     public function traiterInscription(): void {
 
@@ -74,9 +68,10 @@ class UtilisateurController {
         }
 
         $date = date('Y-m-d');
+        $hash = password_hash($motDePasse, PASSWORD_DEFAULT);
 
         if ($type === 'etudiant') {
-            $this->bd->ajouterEtudiant($motDePasse, $nom, $prenom, $email, $date);
+            $this->bd->ajouterEtudiant($hash, $nom, $prenom, $email, $date);
         } else {
             $entreprise = trim($_POST['entreprise'] ?? '');
             $siren = preg_replace('/\D/', '', $_POST['siren'] ?? '');
@@ -99,7 +94,7 @@ class UtilisateurController {
                     'carriere'     => trim($_POST['carriere'] ?? '') ?: null,
                     'telephone'    => trim($_POST['telephone'] ?? '') ?: null,
                     'site'         => trim($_POST['site'] ?? '') ?: null,
-                    'mot_de_passe' => $motDePasse,
+                    'mot_de_passe' => $hash,
                     'nom'          => $nom,
                     'prenom'       => $prenom,
                     'date'         => $date
@@ -115,7 +110,6 @@ class UtilisateurController {
         $this->rediriger('tableauDeBord');
     }
 
-    // ---------- Connexion ----------
 
     public function connexion(): void {
 
@@ -126,8 +120,8 @@ class UtilisateurController {
 
             $utilisateur = $this->bd->chercherParEmail($email);
 
-            // Sprint 1 : comparaison simple. Le hachage sera ajouté dans un prochain sprint.
-            if ($utilisateur !== null && $motDePasse === $utilisateur->getMotDePasse()) {
+            // Le mot de passe saisi est comparé avec le hash enregistré.
+            if ($utilisateur !== null && password_verify($motDePasse, $utilisateur->getMotDePasse())) {
                 $_SESSION['utilisateur'] = $utilisateur->versSession();
                 $this->rediriger('tableauDeBord');
             }
@@ -140,7 +134,6 @@ class UtilisateurController {
         require __DIR__ . '/../View/connexion.php';
     }
 
-    // ---------- Tableau de bord et déconnexion ----------
 
     public function tableauDeBord(): void {
         exigerConnexion();

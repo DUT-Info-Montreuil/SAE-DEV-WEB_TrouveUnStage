@@ -1,49 +1,47 @@
 <?php
+class EntrepriseController {
 
-namespace Controller;
+    private EntrepriseBD $bd;
+    private FiltreBD $filtres;
 
-use Repository\EntrepriseBD;
-
-/**
- * Gère la recherche d'entreprises : liste, nombre de résultats et filtres.
- */
-class EntrepriseController
-{
-    private EntrepriseBD $repository;
-
-    public function __construct()
-    {
-        $this->repository = new EntrepriseBD();
+    public function __construct(EntrepriseBD $bd, FiltreBD $filtres) {
+        $this->bd = $bd;
+        $this->filtres = $filtres;
     }
 
-    /**
-     * Page de recherche : lit les filtres (GET), interroge la base, affiche la vue.
-     */
-    public function liste(): void
-    {
-        $filtres = $this->lireFiltres($_GET);
+    public function liste(): void {
+        exigerConnexion();
 
-        afficherVue('liste_entreprises', [
-            'filtres'      => $filtres,
-            'entreprises'  => $this->repository->rechercher($filtres),
-            'nombre'       => $this->repository->compter($filtres),
-            'departements' => $this->repository->listerDepartements(),
-        ]);
+        $nomsDepartements = require __DIR__ . '/../Commun/departements.php';
+
+        $filtres = self::lireFiltres($_GET);
+        $entreprises = $this->bd->rechercher($filtres);
+        $nombre = $this->bd->compter($filtres);
+        $departements = $this->bd->listerDepartements($nomsDepartements);
+
+        // Filtres enregistrés : réservés aux étudiants
+        $peutFiltrer = !$_SESSION['utilisateur']['Est_Entreprise'];
+        $mesFiltres = $peutFiltrer ? $this->filtres->listerParUtilisateur((int)$_SESSION['utilisateur']['ID']) : [];
+
+        // Messages laissés par FiltreController (enregistrement d'un filtre)
+        $erreur = $_SESSION['erreur'] ?? '';
+        $message = $_SESSION['message'] ?? '';
+        unset($_SESSION['erreur'], $_SESSION['message']);
+
+        require __DIR__ . '/../View/liste_entreprises.php';
     }
 
-    /**
-     * Nettoie et normalise les filtres reçus dans l'URL.
-     */
-    private function lireFiltres(array $entree): array
-    {
+    // Nettoie et normalise les filtres reçus (URL ou formulaire). Publique : FiltreController l'utilise aussi.
+    public static function lireFiltres(array $entree): array {
         $filtres = [];
 
         foreach (['tel', 'email', 'carriere', 'site', 'gmaps'] as $cle) {
             $filtres[$cle] = isset($entree[$cle]) && $entree[$cle] === '1';
         }
 
-        $dept = trim($entree['departement'] ?? '');
-        $filtres['departement'] = preg_match('/^[0-9AB]{2,3}$/', $dept) ? $dept : '';
+        $departement = $entree['departement'] ?? '';
+        $departement = is_string($departement) ? trim($departement) : '';
+        $filtres['departement'] = preg_match('/^(\d{2}|2[AB]|\d{3})$/', $departement) ? $departement : '';
 
         return $filtres;
     }

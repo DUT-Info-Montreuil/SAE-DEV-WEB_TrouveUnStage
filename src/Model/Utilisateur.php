@@ -1,5 +1,4 @@
 <?php
-// Un objet Utilisateur représente un compte de la table Utilisateur.
 class Utilisateur {
     private int $id;
     private string $motDePasse;
@@ -34,7 +33,6 @@ class Utilisateur {
     public function getMotDePasse(): string { return $this->motDePasse; }
 
 
-    // Les informations utiles sont conservées en session, pas le hash du mot de passe.
     public function versSession(): array {
         return [
             'ID' => $this->id,

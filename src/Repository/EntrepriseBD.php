@@ -1,85 +1,79 @@
 <?php
+require_once __DIR__ . '/../Commun/BDD.php';
+require_once __DIR__ . '/../Model/Entreprise.php';
 
-namespace Repository;
+// Accès aux données des entreprises pour la recherche sauvage.
+class EntrepriseBD extends BDD {
 
-use Commun\BDD;
-use Model\Entreprise;
-use PDO;
-
-/**
- * Accès aux données des entreprises (recherche sauvage).
- */
-class EntrepriseBD
-{
-    /** Filtres "présence d'info" => colonne SQL correspondante. */
+    // Filtres « présence d'une information » : nom du filtre => colonne de la table Entreprise.
     private const FILTRES_PRESENCE = [
-        'tel'      => 'e.telephone',
-        'email'    => 'e.email',
-        'carriere' => 'e.lien_page_carriere',
-        'site'     => 'e.site',
-        'gmaps'    => 'e.lien_gmaps',
+        'tel'      => 'e.`Téléphone`',
+        'email'    => 'e.Email',
+        'carriere' => 'e.`Lien_Page_Carrière`',
+        'site'     => 'e.Site',
+        'gmaps'    => 'e.Lien_Gmaps',
     ];
 
-    /**
-     * Retourne les entreprises correspondant aux filtres combinés.
-     *
-     * @return Entreprise[]
-     */
-    public function rechercher(array $filtres): array
-    {
+    // Département déduit du code postal (2 chiffres, 3 pour l'outre-mer, 2A/2B pour la Corse).
+    private const DEPARTEMENT_SQL = "CASE
+        WHEN e.Code_Postal REGEXP '^(97|98)[0-9]{3}$' THEN LEFT(e.Code_Postal, 3)
+        WHEN e.Code_Postal REGEXP '^20[0-9]{3}$' THEN IF(CAST(e.Code_Postal AS UNSIGNED) < 20200, '2A', '2B')
+        WHEN e.Code_Postal REGEXP '^[0-9]{5}$' THEN LEFT(e.Code_Postal, 2)
+        ELSE NULL
+    END";
+
+    // Retourne les entreprises correspondant aux filtres combinés.
+    public function rechercher(array $filtres): array {
         [$where, $params] = $this->construireConditions($filtres);
 
-        $sql = "SELECT e.id, e.nom, e.siren, e.siege, e.code_postal, e.code_naf,
-                       n.libelle AS libelle_naf, e.email, e.telephone, e.site,
-                       e.lien_page_carriere, e.lien_gmaps,
-                       GROUP_CONCAT(DISTINCT d.nom ORDER BY d.nom SEPARATOR ', ') AS departements
-                FROM entreprise e
-                LEFT JOIN code_naf n ON n.code = e.code_naf
-                LEFT JOIN situe_entreprise se ON se.id_entreprise = e.id
-                LEFT JOIN departement d ON d.code = se.code_departement
+        $sql = "SELECT e.ID AS id, e.Nom AS nom, e.SIREN AS siren, e.`Siège` AS siege,
+                       e.Code_Postal AS code_postal, e.Code_NAF AS code_naf,
+                       n.`Libellé` AS libelle_naf, e.Email AS email,
+                       e.`Téléphone` AS telephone, e.Site AS site,
+                       e.`Lien_Page_Carrière` AS lien_page_carriere,
+                       e.Lien_Gmaps AS lien_gmaps,
+                       " . self::DEPARTEMENT_SQL . " AS departement
+                FROM Entreprise e
+                LEFT JOIN Code_NAF n ON n.Code = e.Code_NAF
                 WHERE $where
-                GROUP BY e.id
-                ORDER BY e.nom";
+                ORDER BY e.Nom";
 
-        $requete = BDD::getConnexion()->prepare($sql);
+        $requete = self::$pdo->prepare($sql);
         $requete->execute($params);
 
         return array_map([Entreprise::class, 'depuisLigne'], $requete->fetchAll());
     }
 
-    /**
-     * Compte les entreprises correspondant aux filtres (même logique que rechercher).
-     */
-    public function compter(array $filtres): int
-    {
+    // Compte les entreprises correspondant aux filtres (mêmes conditions que rechercher).
+    public function compter(array $filtres): int {
         [$where, $params] = $this->construireConditions($filtres);
 
-        $sql = "SELECT COUNT(*) FROM entreprise e WHERE $where";
-
-        $requete = BDD::getConnexion()->prepare($sql);
+        $requete = self::$pdo->prepare("SELECT COUNT(*) FROM Entreprise e WHERE $where");
         $requete->execute($params);
 
-        return (int) $requete->fetchColumn();
+        return (int)$requete->fetchColumn();
     }
 
-    /**
-     * Liste des départements pour le filtre déroulant.
-     */
-    public function listerDepartements(): array
-    {
-        return BDD::getConnexion()
-            ->query('SELECT code, nom FROM departement ORDER BY code')
-            ->fetchAll();
+    // Départements présents dans les données, pour le menu déroulant : [code => nom].
+    public function listerDepartements(array $noms): array {
+        $requete = self::$pdo->query(
+            "SELECT DISTINCT " . self::DEPARTEMENT_SQL . " AS code
+             FROM Entreprise e
+             WHERE e.Affichable = 1 AND e.Est_Active = 1
+             HAVING code IS NOT NULL
+             ORDER BY code"
+        );
+
+        $liste = [];
+        foreach ($requete->fetchAll() as $ligne) {
+            $liste[$ligne['code']] = $noms[$ligne['code']] ?? '';
+        }
+        return $liste;
     }
 
-    /**
-     * Construit la clause WHERE et ses paramètres à partir des filtres.
-     *
-     * @return array{0: string, 1: array}
-     */
-    private function construireConditions(array $filtres): array
-    {
-        $conditions = ['e.affichable = 1', 'e.est_active = 1'];
+    // Construit la clause WHERE et ses paramètres à partir des filtres.
+    private function construireConditions(array $filtres): array {
+        $conditions = ['e.Affichable = 1', 'e.Est_Active = 1'];
         $params = [];
 
         foreach (self::FILTRES_PRESENCE as $cle => $colonne) {
@@ -89,9 +83,7 @@ class EntrepriseBD
         }
 
         if (!empty($filtres['departement'])) {
-            $conditions[] = 'EXISTS (SELECT 1 FROM situe_entreprise s
-                                     WHERE s.id_entreprise = e.id
-                                       AND s.code_departement = :departement)';
+            $conditions[] = '(' . self::DEPARTEMENT_SQL . ') = :departement';
             $params[':departement'] = $filtres['departement'];
         }
 
