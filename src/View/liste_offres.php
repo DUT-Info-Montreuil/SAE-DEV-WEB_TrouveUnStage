@@ -1,3 +1,26 @@
+<?php
+// Si la page est ouverte directement sans passer par le contrôleur, on récupère les offres ici en secours
+if (!isset($offres)) {
+    require_once __DIR__ . '/../Repository/OffreBD.php';
+    $offreBD = new OffreBD();
+    $filtresCourants = [
+            'titre'     => $_GET['titre'] ?? '',
+            'ville'     => $_GET['ville'] ?? '',
+            'duree_max' => $_GET['duree_max'] ?? '',
+            'source'    => $_GET['source'] ?? '',
+    ];
+    $offres = $offreBD->filtrerOffres($filtresCourants);
+} else {
+    $filtresCourants = [
+            'titre'     => $_GET['titre'] ?? '',
+            'ville'     => $_GET['ville'] ?? '',
+            'duree_max' => $_GET['duree_max'] ?? '',
+            'source'    => $_GET['source'] ?? '',
+    ];
+}
+
+$nbOffres = count($offres);
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -10,8 +33,63 @@
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">Liste des offres de stage</h1>
-        <span class="badge text-bg-secondary"><?= count($offres) ?> offre(s)</span>
+        <span id="compteur-offres" class="badge text-bg-primary fs-6">
+            <?= $nbOffres ?> <?= $nbOffres > 1 ? 'offres trouvées' : 'offre trouvée' ?>
+        </span>
     </div>
+
+    <form id="form-filtres" method="GET" action="" class="card shadow-sm mb-4">
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="titre" class="form-label">Mot-clé / Titre</label>
+                <input type="text"
+                       id="titre"
+                       name="titre"
+                       class="form-control"
+                       placeholder="Ex. Développeur, Data..."
+                       value="<?= htmlspecialchars((string)$filtresCourants['titre'], ENT_QUOTES, 'UTF-8') ?>">
+            </div>
+
+            <div class="col-md-3">
+                <label for="ville" class="form-label">Ville</label>
+                <input type="text"
+                       id="ville"
+                       name="ville"
+                       class="form-control"
+                       placeholder="Ex. Paris, Lyon..."
+                       value="<?= htmlspecialchars((string)$filtresCourants['ville'], ENT_QUOTES, 'UTF-8') ?>">
+            </div>
+
+            <div class="col-md-2">
+                <label for="duree_max" class="form-label">Durée max</label>
+                <select id="duree_max" name="duree_max" class="form-select">
+                    <option value="">Toutes</option>
+                    <?php foreach ([8, 10, 12, 16, 24] as $semaines): ?>
+                        <option value="<?= $semaines ?>" <?= ((string)$filtresCourants['duree_max'] === (string)$semaines) ? 'selected' : '' ?>>
+                            <?= $semaines ?> semaines
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label for="source" class="form-label">Source</label>
+                <select id="source" name="source" class="form-select">
+                    <option value="">Toutes</option>
+                    <?php foreach (['LinkedIn', 'Indeed', 'Welcome to the Jungle', 'APEC', 'HelloWork', '1jeune1solution'] as $src): ?>
+                        <option value="<?= htmlspecialchars($src, ENT_QUOTES, 'UTF-8') ?>" <?= ($filtresCourants['source'] === $src) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($src, ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+                <a href="?" id="btn-reset" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
 
     <div class="card shadow-sm">
         <div class="card-body p-0">
@@ -31,7 +109,7 @@
                     <?php if (empty($offres)): ?>
                         <tr>
                             <td colspan="6" class="text-center text-muted py-4">
-                                Aucune offre disponible pour le moment.
+                                Aucune offre ne correspond aux filtres sélectionnés.
                             </td>
                         </tr>
                     <?php else: ?>
@@ -86,5 +164,55 @@
 </div>
 
 <script src="bootstrap/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        const STORAGE_KEY = 'trouve1stage_filtres_offres';
+        const form = document.getElementById('form-filtres');
+        const resetBtn = document.getElementById('btn-reset');
+        if (!form) return;
+
+        const champs = ['titre', 'ville', 'duree_max', 'source'];
+
+        // Si aucun paramètre n'est dans l'URL, on restaure les derniers filtres enregistrés
+        if (!window.location.search) {
+            const sauvegarde = localStorage.getItem(STORAGE_KEY);
+            if (sauvegarde) {
+                try {
+                    const data = JSON.parse(sauvegarde);
+                    const params = new URLSearchParams();
+                    champs.forEach((nom) => {
+                        if (data[nom]) params.set(nom, data[nom]);
+                    });
+                    if (params.toString()) {
+                        window.location.replace(window.location.pathname + '?' + params.toString());
+                        return;
+                    }
+                } catch (e) {}
+            }
+        }
+
+        // Sauvegarde à chaque soumission ou changement
+        function sauvegarderFiltres() {
+            const etat = {};
+            champs.forEach((nom) => {
+                const el = form.elements[nom];
+                if (el) etat[nom] = el.value.trim();
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(etat));
+        }
+
+        form.addEventListener('submit', sauvegarderFiltres);
+        champs.forEach((nom) => {
+            const el = form.elements[nom];
+            if (el) el.addEventListener('change', sauvegarderFiltres);
+        });
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+                localStorage.removeItem(STORAGE_KEY);
+            });
+        }
+    })();
+</script>
 </body>
 </html>
