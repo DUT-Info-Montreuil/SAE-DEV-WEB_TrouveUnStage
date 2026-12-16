@@ -9,6 +9,8 @@ require_once __DIR__ . '/../src/Repository/FiltreBD.php';
 require_once __DIR__ . '/../src/Controller/FiltreController.php';
 require_once __DIR__ . '/../src/Repository/ProfilBD.php';
 require_once __DIR__ . '/../src/Controller/ProfilController.php';
+require_once __DIR__ . '/../src/Repository/OffreBD.php';
+require_once __DIR__ . '/../src/Controller/OffreController.php';
 
 $controller = new UtilisateurController(new UtilisateurBD());
 $filtreBD = new FiltreBD();
@@ -16,6 +18,7 @@ $entrepriseController = new EntrepriseController(new EntrepriseBD(), $filtreBD);
 $filtreController = new FiltreController($filtreBD);
 $profilController = new ProfilController(new ProfilBD());
 $action = $_GET['action'] ?? 'accueil';
+$offreController = new OffreController(new OffreBD());
 
 switch ($action) {
     case 'accueil':
@@ -69,7 +72,12 @@ switch ($action) {
     case 'appliquerFiltre':
         $filtreController->appliquer();
         break;
+
+    case 'offres':
+        $offreController->liste();
+        break;
     default:
         http_response_code(404);
         echo 'Page introuvable.';
+
 }

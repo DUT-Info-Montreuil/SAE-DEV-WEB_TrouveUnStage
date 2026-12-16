@@ -203,4 +203,83 @@ VALUES
     ('ADDINN GROUP (ADDINN TECHNOLOGIES - ADDINN CONSULTING - ADDINN PORTAGE)', '814746707', '10 RUE DE PENTHIEVRE 75008 PARIS', '75008', '62.02A', 'https://www.google.com/maps/search/?api=1&query=ADDINN+GROUP+%28ADDINN+TECHNOLOGIES+-+ADDINN+CONSULTING+-+ADDINN+PORTAGE%29+10+RUE+DE+PENTHIEVRE+75008+PARIS+75008+PARIS', NULL, NULL, NULL, NULL, TRUE, TRUE, '62.02A'),
     ('ADDINSOFT', '429102767', '40 RUE DAMREMONT 75018 PARIS', '75018', '62.02A', 'https://www.google.com/maps/search/?api=1&query=ADDINSOFT+40+RUE+DAMREMONT+75018+PARIS+75018+PARIS', NULL, NULL, NULL, NULL, TRUE, TRUE, '62.02A'),
     ('ADDWORKING (ADDWORKING ET READY TO WORK)', '810840900', '4 RUE DES FRANCS TIREURS 74000 ANNECY', '74000', '58.29C', 'https://www.google.com/maps/search/?api=1&query=ADDWORKING+%28ADDWORKING+ET+READY+TO+WORK%29+4+RUE+DES+FRANCS+TIREURS+74000+ANNECY+74000+ANNECY', 'contact@webflow.com', NULL, NULL, 'https://www.addworking.com', TRUE, TRUE, '58.29C'),
-    ('ADEC', '813254711', 'LES COROLLYS - ZAC ODE ACTE 1 785 AVENUE ALFRED SAUVY 34470 PEROLS', '34470', '58.29A', 'https://www.google.com/maps/search/?api=1&query=ADEC+LES+COROLLYS+-+ZAC+ODE+ACTE+1+785+AVENUE+ALFRED+SAUVY+34470+PEROLS+34470+PEROLS', NULL, NULL, NULL, NULL, TRUE, TRUE, '58.29A');
+    ('ADEC', '813254711', 'LES COROLLYS - ZAC ODE ACTE 1 785 AVENUE ALFRED SAUVY 34470 PEROLS', '34470', '58.29A', 'https://www.google.com/maps/search/?api=1&query=ADEC+LES+COROLLYS+-+ZAC+ODE+ACTE+1+785+AVENUE+ALFRED+SAUVY+34470+PEROLS+34470+PEROLS', NULL, NULL, NULL, NULL, TRUE, TRUE, '58.29A');/*M!999999\- enable the sandbox mode */ 
+-- MariaDB dump 10.19  Distrib 10.11.14-MariaDB, for debian-linux-gnu (x86_64)
+--
+-- Host: localhost    Database: trouve1stage
+-- ------------------------------------------------------
+-- Server version	10.11.14-MariaDB-0ubuntu0.24.04.1
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `offre`
+--
+
+DROP TABLE IF EXISTS `offre`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `offre` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `titre` varchar(255) NOT NULL,
+  `ville` varchar(100) NOT NULL,
+  `duree_semaines` int(11) NOT NULL,
+  `date_debut` date NOT NULL,
+  `source` varchar(100) NOT NULL,
+  `url_externe` varchar(255) DEFAULT NULL,
+  `logo` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `offre`
+--
+
+LOCK TABLES `offre` WRITE;
+/*!40000 ALTER TABLE `offre` DISABLE KEYS */;
+INSERT INTO `offre` VALUES
+(1,'Développeur Web Fullstack','Paris',12,'2026-04-01','Indeed','https://indeed.fr',NULL),
+(3,'Stage Développeur Fullstack PHP / Symfony (H/F)','Paris',12,'2026-04-06','Welcome to the Jungle','https://www.welcometothejungle.com/fr/jobs?query=stage%20developpeur%20php',NULL),
+(4,'Stagiaire Développeur Web Back-End & API REST','Lyon',12,'2026-04-13','LinkedIn','https://www.linkedin.com/jobs/search/?keywords=Stage%20Developpeur%20Web',NULL),
+(5,'Stage Développement d\'applications Web & Base de données','Bordeaux',10,'2026-05-04','HelloWork','https://www.hellowork.com/fr-fr/emploi/recherche.html?k=Stage+developpeur+web',NULL),
+(6,'Stage Développeur Front-End React / TypeScript','La Défense',16,'2026-04-01','Indeed','https://fr.indeed.com/jobs?q=stage+developpeur+web',NULL),
+(7,'Stagiaire Concepteur Développeur Logiciel / SQL','Nantes',12,'2026-04-20','APEC','https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=stage%20developpeur',NULL),
+(8,'Stage Cybersécurité & Développement Web Sécurisé','Massy',14,'2026-04-15','1jeune1solution','https://www.1jeune1solution.gouv.fr/stages',NULL),
+(9,'Stage Développeur Web PHP / SQL','Paris',12,'2027-02-03','1jeune1solution','https://1jeune1solution.gouv.fr/emplois',NULL),
+(10,'Stagiaire Développeur Full-Stack (PHP / JavaScript)','Lyon',14,'2027-02-10','Welcome to the Jungle','https://www.welcometothejungle.com/fr/jobs',NULL),
+(11,'Stage Développeur Back-End PHP / Symfony','Nantes',12,'2027-02-17','APEC','https://www.apec.fr/candidat/recherche-emploi.html',NULL),
+(12,'Stage Développeur Front-End React / Bootstrap','Bordeaux',10,'2027-03-01','HelloWork','https://www.hellowork.com/fr-fr/emplois.html',NULL),
+(13,'Stagiaire Développeur Web & Base de Données MariaDB','Lille',12,'2027-02-08','Indeed','https://fr.indeed.com/',NULL),
+(14,'Stage Développeur Applications Web','Toulouse',16,'2027-03-03','LinkedIn','https://www.linkedin.com/jobs/',NULL),
+(15,'Stagiaire Intégrateur Web & Interfaces Responsive','Rennes',10,'2027-02-15','1jeune1solution','https://1jeune1solution.gouv.fr/emplois',NULL),
+(16,'Stage Développeur Web Junior (HTML5 / CSS3 / PHP 8)','Strasbourg',12,'2027-02-22','HelloWork','https://www.hellowork.com/fr-fr/emplois.html',NULL),
+(17,'Stagiaire Développeur Logiciel & Web','Grenoble',14,'2027-03-01','APEC','https://www.apec.fr/candidat/recherche-emploi.html',NULL),
+(18,'Stage Développeur Web & API REST','Montpellier',12,'2027-02-10','Welcome to the Jungle','https://www.welcometothejungle.com/fr/jobs',NULL),
+(19,'Stagiaire Développeur Web Fullstack','Nice',12,'2027-02-17','Indeed','https://fr.indeed.com/',NULL),
+(20,'Stage Cybersécurité Web & Bonnes Pratiques OWASP','Massy',14,'2027-03-08','LinkedIn','https://www.linkedin.com/jobs/',NULL),
+(21,'Stagiaire Développeur Web / Maintenance Applicative','Clermont-Ferrand',8,'2027-02-01','1jeune1solution','https://1jeune1solution.gouv.fr/emplois',NULL),
+(22,'Stage Développeur Front-End & Accessibilité Web','Annecy',12,'2027-03-01','Welcome to the Jungle','https://www.welcometothejungle.com/fr/jobs',NULL),
+(23,'Stagiaire Développeur Web & Automatisation','La Défense',16,'2027-02-15','APEC','https://www.apec.fr/candidat/recherche-emploi.html',NULL);
+/*!40000 ALTER TABLE `offre` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-16 22:53:45
