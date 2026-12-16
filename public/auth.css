@@ -1,0 +1,73 @@
+
+
+body.auth { background: #f4f6f8; color: #222; }
+body.auth * { box-sizing: border-box; }
+
+body.auth #logo { height: 40px; display: block; }
+
+body.auth .conteneur { max-width: 480px; margin: 1.5rem auto; padding: 0 1rem; }
+body.auth .conteneur.large { max-width: 760px; }
+
+body.auth .carte {
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+body.auth .carte h1 { margin: 0 0 .25rem; font-size: 1.3rem; }
+body.auth .carte h2 { margin: 1.5rem 0 .75rem; font-size: 1.1rem; }
+body.auth .sous-titre { margin: 0 0 1.25rem; color: #666; font-size: .9rem; }
+
+body.auth .champ { margin-bottom: 1rem; }
+body.auth .champ label { display: block; margin-bottom: .25rem; font-weight: bold; font-size: .9rem; }
+body.auth .champ input,
+body.auth .champ select {
+    width: 100%;
+    padding: .5rem;
+    border: 1px solid #999;
+    background: #fff;
+    font: inherit;
+}
+body.auth .champ input:focus,
+body.auth .champ select:focus { outline: 2px solid #8ab4e8; border-color: #333; }
+
+body.auth .ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+@media (max-width: 600px) {
+    body.auth .ligne { grid-template-columns: 1fr; }
+}
+
+body.auth button {
+    padding: .5rem 1.25rem;
+    border: 1px solid #333;
+    background: #fff;
+    cursor: pointer;
+    font: inherit;
+}
+body.auth button:hover { background: #eee; }
+body.auth button.plein { width: 100%; }
+
+body.auth .erreur {
+    margin-bottom: 1rem;
+    padding: .6rem .8rem;
+    border: 1px solid #c0392b;
+    background: #fdecea;
+    color: #922;
+}
+
+body.auth .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+@media (max-width: 600px) {
+    body.auth .choix { grid-template-columns: 1fr; }
+}
+body.auth .choix-carte {
+    display: block;
+    padding: 1rem;
+    border: 1px solid #ccc;
+    color: inherit;
+    text-decoration: none;
+}
+body.auth .choix-carte:hover,
+body.auth .choix-carte:focus { background: #eef6ff; border-color: #333; outline: none; }
+body.auth .choix-titre { display: block; font-weight: bold; margin-bottom: .25rem; }
+body.auth .choix-desc { color: #666; font-size: .9rem; }
+
+body.auth .liens { margin: .75rem 0 0; text-align: center; font-size: .9rem; }
