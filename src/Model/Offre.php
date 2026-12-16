@@ -9,6 +9,7 @@ class Offre
     public ?int $dureeSemaines = null;
     public string $source = '';
     public ?string $urlExterne = null;
+    public ?string $logo = null;
 
     public static function depuisLigne(array $ligne): self
     {
@@ -21,7 +22,7 @@ class Offre
         $offre->source = (string)($ligne['source'] ?? $ligne['Source'] ?? '');
         $url = $ligne['url_externe'] ?? $ligne['URL_Externe'] ?? null;
         $offre->urlExterne = ($url !== null && trim((string)$url) !== '') ? (string)$url : null;
-
+        $offre->logo = !empty($ligne['logo']) ? trim((string) $ligne['logo']) : null;
         return $offre;
     }
 }
