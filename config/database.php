@@ -1,8 +1,22 @@
 <?php
+// Paramètres de connexion MySQL pour le projet en local.
+$hote = 'localhost';
+$base = 'trouve1stage';
+$utilisateur = 'root';
+$motDePasse = '';
 
 try {
-    $db = new PDO("mysql:host=localhost;dbname=trouve1stage;charset=utf8", "app_stage", "secret");
-    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = new PDO(
+        "mysql:host=$hote;dbname=$base;charset=utf8mb4",
+        $utilisateur,
+        $motDePasse,
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false
+        ]
+    );
+    return $pdo;
 } catch (PDOException $e) {
-    die("Erreur de connexion : " . $e->getMessage());
+    exit("Connexion à la base impossible. Vérifie le serveur MySQL et config/database.php.");
 }
