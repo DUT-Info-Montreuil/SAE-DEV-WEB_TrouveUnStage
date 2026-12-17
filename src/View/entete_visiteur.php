@@ -8,6 +8,7 @@
     </button>
     <div class="collapse navbar-collapse" id="menu">
         <div class="navbar-nav ms-auto align-items-sm-center gap-sm-3">
+            <a class="nav-link" href="index.php?action=offres">Offres</a>
             <a class="nav-link" href="index.php?action=entreprises">Entreprises</a>
             <a class="nav-link" href="index.php?action=connexion">Se connecter</a>
             <a class="nav-link" href="index.php?action=choixInscription">Créer un compte</a>
