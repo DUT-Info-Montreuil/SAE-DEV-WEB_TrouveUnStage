@@ -27,7 +27,7 @@ $nbOffres = count($offres);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Liste des offres - Trouve1Stage</title>
-    <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../../public/bootstrap/bootstrap.min.css">
 </head>
 <body class="bg-light">
 <div class="container py-4">
@@ -115,15 +115,24 @@ $nbOffres = count($offres);
                     <?php else: ?>
                         <?php foreach ($offres as $offre): ?>
                             <?php
-                            $logoCandidat = !empty($offre->logo) ? ltrim((string)$offre->logo, '/') : 'images/logo.png';
-                            $cheminLogo = is_file(__DIR__ . '/../../public/' . $logoCandidat)
-                                    ? $logoCandidat
-                                    : 'images/logo.png';
+                            $nomFichier = !empty($offre->logo) ? basename((string)$offre->logo) : '';
+                            $candidats = array_filter([
+                                    $nomFichier !== '' ? 'images/entreprises/' . $nomFichier : null,
+                                    $nomFichier !== '' ? 'images/' . $nomFichier : null,
+                                    'images/logo.png',
+                            ]);
+                            $cheminLogo = 'images/logo.png';
+                            foreach ($candidats as $c) {
+                                if (is_file(__DIR__ . '/../../public/' . $c)) {
+                                    $cheminLogo = $c;
+                                    break;
+                                }
+                            }
                             ?>
                             <tr>
                                 <td class="text-nowrap">
                                     <?php if (is_file(__DIR__ . '/../../public/' . $cheminLogo)): ?>
-                                        <img src="<?= htmlspecialchars($cheminLogo, ENT_QUOTES, 'UTF-8') ?>"
+                                        <img src="../../public/<?= htmlspecialchars($cheminLogo, ENT_QUOTES, 'UTF-8') ?>"
                                              alt="Logo <?= htmlspecialchars((string)$offre->titre, ENT_QUOTES, 'UTF-8') ?>"
                                              class="rounded"
                                              style="height: 28px; width: auto; object-fit: contain;">
@@ -163,7 +172,7 @@ $nbOffres = count($offres);
     </div>
 </div>
 
-<script src="bootstrap/bootstrap.bundle.min.js"></script>
+<script src="../../public/bootstrap/bootstrap.bundle.min.js"></script>
 <script>
     (function () {
         const STORAGE_KEY = 'trouve1stage_filtres_offres';

@@ -255,7 +255,14 @@ SELECT
         ELSE 24
         END AS duree_semaines,
     s.src AS source,
-    CONCAT('https://example.com/offres/', seq.n) AS url_externe,
+    CASE s.src
+        WHEN 'LinkedIn' THEN CONCAT('https://www.linkedin.com/jobs/search/?keywords=', REPLACE(t.val, ' ', '+'), '&location=', v.val)
+        WHEN 'Indeed' THEN CONCAT('https://fr.indeed.com/jobs?q=', REPLACE(t.val, ' ', '+'), '&l=', v.val)
+        WHEN 'Welcome to the Jungle' THEN CONCAT('https://www.welcometothejungle.com/fr/jobs?query=', REPLACE(t.val, ' ', '%20'))
+        WHEN 'APEC' THEN CONCAT('https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=', REPLACE(t.val, ' ', '%20'))
+        WHEN 'HelloWork' THEN CONCAT('https://www.hellowork.com/fr-fr/emploi/recherche.html?k=', REPLACE(t.val, ' ', '+'), '&l=', v.val)
+        ELSE CONCAT('https://www.1jeune1solution.gouv.fr/stages?motCle=', REPLACE(t.val, ' ', '%20'))
+        END AS url_externe,
     s.logo_file AS logo,
     DATE_ADD('2027-02-01', INTERVAL (seq.n % 120) DAY) AS date_debut
 FROM seq
