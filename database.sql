@@ -21,84 +21,84 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- Référentiel des codes NAF utilisés dans le formulaire entreprise.
 CREATE TABLE Code_NAF (
-    Code VARCHAR(50) PRIMARY KEY,
-    Libellé VARCHAR(200) NOT NULL
+                          Code VARCHAR(50) PRIMARY KEY,
+                          Libellé VARCHAR(200) NOT NULL
 ) ENGINE=InnoDB;
 
 -- Une entreprise peut être liée à un compte utilisateur responsable.
 -- Colonnes dimensionnées pour les vraies données (noms longs, code postal '[NON-DIFFUSIBLE]', liens longs).
 CREATE TABLE Entreprise (
-    ID INT AUTO_INCREMENT PRIMARY KEY,
-    Nom VARCHAR(255) NOT NULL,
-    SIREN BIGINT NOT NULL UNIQUE,
-    Siège VARCHAR(255) NOT NULL,
-    Code_Postal VARCHAR(20) NOT NULL,
-    Code_NAF VARCHAR(50) NOT NULL,
-    Lien_Gmaps TEXT NULL,
-    Email VARCHAR(255) NULL,
-    Lien_Page_Carrière TEXT NULL,
-    Téléphone VARCHAR(50) NULL,
-    Site TEXT NULL,
-    Affichable BOOLEAN NOT NULL DEFAULT TRUE,
-    Est_Active BOOLEAN NOT NULL DEFAULT TRUE,
-    Code VARCHAR(50) NOT NULL,
-    CONSTRAINT fk_entreprise_code_naf
-        FOREIGN KEY (Code) REFERENCES Code_NAF(Code)
+                            ID INT AUTO_INCREMENT PRIMARY KEY,
+                            Nom VARCHAR(255) NOT NULL,
+                            SIREN BIGINT NOT NULL UNIQUE,
+                            Siège VARCHAR(255) NOT NULL,
+                            Code_Postal VARCHAR(20) NOT NULL,
+                            Code_NAF VARCHAR(50) NOT NULL,
+                            Lien_Gmaps TEXT NULL,
+                            Email VARCHAR(255) NULL,
+                            Lien_Page_Carrière TEXT NULL,
+                            Téléphone VARCHAR(50) NULL,
+                            Site TEXT NULL,
+                            Affichable BOOLEAN NOT NULL DEFAULT TRUE,
+                            Est_Active BOOLEAN NOT NULL DEFAULT TRUE,
+                            Code VARCHAR(50) NOT NULL,
+                            CONSTRAINT fk_entreprise_code_naf
+                                FOREIGN KEY (Code) REFERENCES Code_NAF(Code)
 ) ENGINE=InnoDB;
 
 -- Les mots de passe sont stockés sous forme de hash (VARCHAR(255)).
 -- ID_1 est conservé pour respecter le MCD, mais sa relation vers Offre
 -- sera ajoutée lorsque la table Offre sera créée dans un prochain sprint.
 CREATE TABLE Utilisateur (
-    ID INT AUTO_INCREMENT PRIMARY KEY,
-    MDP VARCHAR(255) NOT NULL,
-    StatutCompte VARCHAR(50) DEFAULT 'Actif',
-    ADMIN BOOLEAN NOT NULL DEFAULT FALSE,
-    Nom VARCHAR(50) NULL,
-    Prénom VARCHAR(50) NULL,
-    Email VARCHAR(100) NOT NULL UNIQUE,
-    Date_Inscription DATE NOT NULL,
-    Est_Entreprise BOOLEAN NOT NULL DEFAULT FALSE,
-    ID_1 INT NULL,
-    ID_2 INT NULL,
-    CONSTRAINT fk_utilisateur_entreprise
-        FOREIGN KEY (ID_2) REFERENCES Entreprise(ID)
-        ON DELETE SET NULL
+                             ID INT AUTO_INCREMENT PRIMARY KEY,
+                             MDP VARCHAR(255) NOT NULL,
+                             StatutCompte VARCHAR(50) DEFAULT 'Actif',
+                             ADMIN BOOLEAN NOT NULL DEFAULT FALSE,
+                             Nom VARCHAR(50) NULL,
+                             Prénom VARCHAR(50) NULL,
+                             Email VARCHAR(100) NOT NULL UNIQUE,
+                             Date_Inscription DATE NOT NULL,
+                             Est_Entreprise BOOLEAN NOT NULL DEFAULT FALSE,
+                             ID_1 INT NULL,
+                             ID_2 INT NULL,
+                             CONSTRAINT fk_utilisateur_entreprise
+                                 FOREIGN KEY (ID_2) REFERENCES Entreprise(ID)
+                                     ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Filtres de recherche d'entreprises enregistrés par un utilisateur (association Possède_FiltreE).
 -- Un seul département par filtre : son code est stocké directement dans la table.
 -- Les filtres sont supprimés avec le compte de leur propriétaire.
 CREATE TABLE Filtre_Entreprise (
-    ID INT AUTO_INCREMENT PRIMARY KEY,
-    Nom_Filtre VARCHAR(50) NOT NULL,
-    Pres_Tel BOOLEAN NOT NULL DEFAULT FALSE,
-    Pres_Email BOOLEAN NOT NULL DEFAULT FALSE,
-    `Pres_Page_Carrière` BOOLEAN NOT NULL DEFAULT FALSE,
-    Pres_Site BOOLEAN NOT NULL DEFAULT FALSE,
-    Pres_Gmaps BOOLEAN NOT NULL DEFAULT FALSE,
-    `Exclure_déjà_contactées` BOOLEAN NOT NULL DEFAULT FALSE,
-    Departement VARCHAR(3) NULL,
-    ID_Utilisateur INT NOT NULL,
-    CONSTRAINT uq_filtre_nom UNIQUE (ID_Utilisateur, Nom_Filtre),
-    CONSTRAINT fk_filtre_utilisateur
-        FOREIGN KEY (ID_Utilisateur) REFERENCES Utilisateur(ID)
-        ON DELETE CASCADE
+                                   ID INT AUTO_INCREMENT PRIMARY KEY,
+                                   Nom_Filtre VARCHAR(50) NOT NULL,
+                                   Pres_Tel BOOLEAN NOT NULL DEFAULT FALSE,
+                                   Pres_Email BOOLEAN NOT NULL DEFAULT FALSE,
+                                   `Pres_Page_Carrière` BOOLEAN NOT NULL DEFAULT FALSE,
+                                   Pres_Site BOOLEAN NOT NULL DEFAULT FALSE,
+                                   Pres_Gmaps BOOLEAN NOT NULL DEFAULT FALSE,
+                                   `Exclure_déjà_contactées` BOOLEAN NOT NULL DEFAULT FALSE,
+                                   Departement VARCHAR(3) NULL,
+                                   ID_Utilisateur INT NOT NULL,
+                                   CONSTRAINT uq_filtre_nom UNIQUE (ID_Utilisateur, Nom_Filtre),
+                                   CONSTRAINT fk_filtre_utilisateur
+                                       FOREIGN KEY (ID_Utilisateur) REFERENCES Utilisateur(ID)
+                                           ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Quelques codes NAF d'exemple pour tester le formulaire.
 -- Tu pourras compléter cette liste avec le référentiel officiel.
 INSERT INTO Code_NAF (Code, Libellé) VALUES
-('58.29A', 'Édition de logiciels système et de réseau'),
-('58.29B', 'Édition de logiciels outils de développement et de langages'),
-('58.29C', 'Édition de logiciels applicatifs'),
-('62.01Z', 'Programmation informatique'),
-('62.02A', 'Conseil en systèmes et logiciels informatiques'),
-('62.03Z', 'Gestion d’installations informatiques'),
-('62.09Z', 'Autres activités informatiques'),
-('63.11Z', 'Traitement de données, hébergement et activités connexes'),
-('70.22Z', 'Conseil pour les affaires et autres conseils de gestion'),
-('78.10Z', 'Activités des agences de placement de main-d’œuvre');
+                                         ('58.29A', 'Édition de logiciels système et de réseau'),
+                                         ('58.29B', 'Édition de logiciels outils de développement et de langages'),
+                                         ('58.29C', 'Édition de logiciels applicatifs'),
+                                         ('62.01Z', 'Programmation informatique'),
+                                         ('62.02A', 'Conseil en systèmes et logiciels informatiques'),
+                                         ('62.03Z', 'Gestion d’installations informatiques'),
+                                         ('62.09Z', 'Autres activités informatiques'),
+                                         ('63.11Z', 'Traitement de données, hébergement et activités connexes'),
+                                         ('70.22Z', 'Conseil pour les affaires et autres conseils de gestion'),
+                                         ('78.10Z', 'Activités des agences de placement de main-d’œuvre');
 
 -- Les 100 premières entreprises (le code NAF est aussi recopié dans la colonne Code, clé étrangère vers Code_NAF).
 INSERT INTO Entreprise
@@ -192,94 +192,80 @@ VALUES
     ('AD SCIENTIAM', '795083336', '38 RUE DUNOIS 75013 PARIS', '75013', '62.01Z', 'https://www.google.com/maps/search/?api=1&query=AD+SCIENTIAM+38+RUE+DUNOIS+75013+PARIS+75013+PARIS', 'contact@adscientiam.com', NULL, NULL, 'https://www.adscientiam.com', TRUE, TRUE, '62.01Z'),
     ('AD ULTIMA FRANCE', '490339488', '64-66 64 RUE DES ARCHIVES 75003 PARIS', '75003', '62.02A', 'https://www.google.com/maps/search/?api=1&query=AD+ULTIMA+FRANCE+64-66+64+RUE+DES+ARCHIVES+75003+PARIS+75003+PARIS', NULL, NULL, NULL, NULL, TRUE, TRUE, '62.02A'),
     ('AD4SCREEN', '525153904', '8 RUE DE CHOISEUL 75002 PARIS', '75002', '63.11Z', 'https://www.google.com/maps/search/?api=1&query=AD4SCREEN+8+RUE+DE+CHOISEUL+75002+PARIS+75002+PARIS', 'contact@ad4screen.com', 'https://ad4screen.com/nous-rejoindre/', '01 44 50 08 34', 'https://ad4screen.com', TRUE, TRUE, '63.11Z'),
-    ('ADACORE', '403325657', '46 RUE D''AMSTERDAM 75009 PARIS', '75009', '58.29B', 'https://www.google.com/maps/search/?api=1&query=ADACORE+46+RUE+D%27AMSTERDAM+75009+PARIS+75009+PARIS', 'info@adacore.com', 'https://www.adacore.com/careers', NULL, 'https://www.adacore.com', TRUE, TRUE, '58.29B'),
-    ('ADACTIM FRANCE (ADACTIM FRANCE)', '879548436', '68 AVENUE DES CHAMPS ELYSEES 75008 PARIS', '75008', '62.02A', 'https://www.google.com/maps/search/?api=1&query=ADACTIM+FRANCE+%28ADACTIM+FRANCE%29+68+AVENUE+DES+CHAMPS+ELYSEES+75008+PARIS+75008+PARIS', NULL, NULL, NULL, 'https://adactim.com', TRUE, TRUE, '62.02A'),
-    ('ADALY', '987643665', '7 B RUE FABRE D''EGLANTINE 75012 PARIS', '75012', '62.02A', 'https://www.google.com/maps/search/?api=1&query=ADALY+7+B+RUE+FABRE+D%27EGLANTINE+75012+PARIS+75012+PARIS', NULL, NULL, '06 26 87 04 29', 'https://www.findglocal.com', TRUE, TRUE, '62.02A'),
-    ('ADAMING CONSEIL (GROUPE ADAMING)', '522192699', 'TOUR ARIANE 5 PLACE DE LA PYRAMIDE 92800 PUTEAUX', '92800', '62.02A', 'https://www.google.com/maps/search/?api=1&query=ADAMING+CONSEIL+%28GROUPE+ADAMING%29+TOUR+ARIANE+5+PLACE+DE+LA+PYRAMIDE+92800+PUTEAUX+92800+PUTEAUX', NULL, NULL, NULL, 'https://ada-ming.com', TRUE, TRUE, '62.02A'),
-    ('ADAPT INFORMATIQUE', '438197493', '58 RUE DE PRONY 75017 PARIS', '75017', '58.29C', 'https://www.google.com/maps/search/?api=1&query=ADAPT+INFORMATIQUE+58+RUE+DE+PRONY+75017+PARIS+75017+PARIS', NULL, NULL, '04 99 74 29 42', 'http://www.adapt-informatique.net', TRUE, TRUE, '58.29C'),
-    ('ADAPT1SOLUTION', '841912330', '178 BOULEVARD HAUSSMANN 75008 PARIS', '75008', '62.02A', 'https://www.google.com/maps/search/?api=1&query=ADAPT1SOLUTION+178+BOULEVARD+HAUSSMANN+75008+PARIS+75008+PARIS', NULL, NULL, NULL, NULL, TRUE, TRUE, '62.02A'),
-    ('ADAY (TAGADAY)', '331980235', '104 BOULEVARD DU MONTPARNASSE 75014 PARIS', '75014', '63.11Z', 'https://www.google.com/maps/search/?api=1&query=ADAY+%28TAGADAY%29+104+BOULEVARD+DU+MONTPARNASSE+75014+PARIS+75014+PARIS', 'contact@aday.fr', 'https://carrieres.aday.fr/', '01 55 43 21 21', 'https://www.aday.fr', TRUE, TRUE, '63.11Z'),
-    ('ADD UP (ADD UP)', '382632750', '92 AVENUE DES CHAMPS ELYSEES 75008 PARIS', '75008', '62.02A', 'https://www.google.com/maps/search/?api=1&query=ADD+UP+%28ADD+UP%29+92+AVENUE+DES+CHAMPS+ELYSEES+75008+PARIS+75008+PARIS', NULL, 'https://www.add-up.fr/nous-rejoindre/', '01 49 52 85 85', 'https://www.add-up.fr', TRUE, TRUE, '62.02A'),
-    ('ADDINN GROUP (ADDINN TECHNOLOGIES - ADDINN CONSULTING - ADDINN PORTAGE)', '814746707', '10 RUE DE PENTHIEVRE 75008 PARIS', '75008', '62.02A', 'https://www.google.com/maps/search/?api=1&query=ADDINN+GROUP+%28ADDINN+TECHNOLOGIES+-+ADDINN+CONSULTING+-+ADDINN+PORTAGE%29+10+RUE+DE+PENTHIEVRE+75008+PARIS+75008+PARIS', NULL, NULL, NULL, NULL, TRUE, TRUE, '62.02A'),
-    ('ADDINSOFT', '429102767', '40 RUE DAMREMONT 75018 PARIS', '75018', '62.02A', 'https://www.google.com/maps/search/?api=1&query=ADDINSOFT+40+RUE+DAMREMONT+75018+PARIS+75018+PARIS', NULL, NULL, NULL, NULL, TRUE, TRUE, '62.02A'),
-    ('ADDWORKING (ADDWORKING ET READY TO WORK)', '810840900', '4 RUE DES FRANCS TIREURS 74000 ANNECY', '74000', '58.29C', 'https://www.google.com/maps/search/?api=1&query=ADDWORKING+%28ADDWORKING+ET+READY+TO+WORK%29+4+RUE+DES+FRANCS+TIREURS+74000+ANNECY+74000+ANNECY', 'contact@webflow.com', NULL, NULL, 'https://www.addworking.com', TRUE, TRUE, '58.29C'),
-    ('ADEC', '813254711', 'LES COROLLYS - ZAC ODE ACTE 1 785 AVENUE ALFRED SAUVY 34470 PEROLS', '34470', '58.29A', 'https://www.google.com/maps/search/?api=1&query=ADEC+LES+COROLLYS+-+ZAC+ODE+ACTE+1+785+AVENUE+ALFRED+SAUVY+34470+PEROLS+34470+PEROLS', NULL, NULL, NULL, NULL, TRUE, TRUE, '58.29A');/*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.19  Distrib 10.11.14-MariaDB, for debian-linux-gnu (x86_64)
---
--- Host: localhost    Database: trouve1stage
--- ------------------------------------------------------
--- Server version	10.11.14-MariaDB-0ubuntu0.24.04.1
+    ('ADACORE', '403325657', '46 RUE D''AMSTERDAM 75009 PARIS', '75009', '58.29C', 'https://www.google.com/maps/search/?api=1&query=ADACORE+46+RUE+D%27AMSTERDAM+75009+PARIS+75009+PARIS', NULL, 'https://www.adacore.com/company/careers', '01 49 70 67 16', 'https://www.adacore.com', TRUE, TRUE, '58.29C');
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+-- =========================================================
+-- Trouve1Stage - Sprint 2 : Table Offre + 300 offres
+-- =========================================================
 
---
--- Table structure for table `offre`
---
+CREATE TABLE IF NOT EXISTS offre (
+                                     id INT AUTO_INCREMENT PRIMARY KEY,
+                                     titre VARCHAR(255) NOT NULL,
+    ville VARCHAR(100) NOT NULL,
+    duree_semaines INT NULL,
+    source VARCHAR(100) NOT NULL,
+    url_externe VARCHAR(500) NULL,
+    logo VARCHAR(255) NULL
+    ) ENGINE=InnoDB;
 
-DROP TABLE IF EXISTS `offre`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `offre` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `titre` varchar(255) NOT NULL,
-  `ville` varchar(100) NOT NULL,
-  `duree_semaines` int(11) NOT NULL,
-  `date_debut` date NOT NULL,
-  `source` varchar(100) NOT NULL,
-  `url_externe` varchar(255) DEFAULT NULL,
-  `logo` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `offre`
---
-
-LOCK TABLES `offre` WRITE;
-/*!40000 ALTER TABLE `offre` DISABLE KEYS */;
-INSERT INTO `offre` VALUES
-(1,'Développeur Web Fullstack','Paris',12,'2026-04-01','Indeed','https://indeed.fr',NULL),
-(3,'Stage Développeur Fullstack PHP / Symfony (H/F)','Paris',12,'2026-04-06','Welcome to the Jungle','https://www.welcometothejungle.com/fr/jobs?query=stage%20developpeur%20php',NULL),
-(4,'Stagiaire Développeur Web Back-End & API REST','Lyon',12,'2026-04-13','LinkedIn','https://www.linkedin.com/jobs/search/?keywords=Stage%20Developpeur%20Web',NULL),
-(5,'Stage Développement d\'applications Web & Base de données','Bordeaux',10,'2026-05-04','HelloWork','https://www.hellowork.com/fr-fr/emploi/recherche.html?k=Stage+developpeur+web',NULL),
-(6,'Stage Développeur Front-End React / TypeScript','La Défense',16,'2026-04-01','Indeed','https://fr.indeed.com/jobs?q=stage+developpeur+web',NULL),
-(7,'Stagiaire Concepteur Développeur Logiciel / SQL','Nantes',12,'2026-04-20','APEC','https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=stage%20developpeur',NULL),
-(8,'Stage Cybersécurité & Développement Web Sécurisé','Massy',14,'2026-04-15','1jeune1solution','https://www.1jeune1solution.gouv.fr/stages',NULL),
-(9,'Stage Développeur Web PHP / SQL','Paris',12,'2027-02-03','1jeune1solution','https://1jeune1solution.gouv.fr/emplois',NULL),
-(10,'Stagiaire Développeur Full-Stack (PHP / JavaScript)','Lyon',14,'2027-02-10','Welcome to the Jungle','https://www.welcometothejungle.com/fr/jobs',NULL),
-(11,'Stage Développeur Back-End PHP / Symfony','Nantes',12,'2027-02-17','APEC','https://www.apec.fr/candidat/recherche-emploi.html',NULL),
-(12,'Stage Développeur Front-End React / Bootstrap','Bordeaux',10,'2027-03-01','HelloWork','https://www.hellowork.com/fr-fr/emplois.html',NULL),
-(13,'Stagiaire Développeur Web & Base de Données MariaDB','Lille',12,'2027-02-08','Indeed','https://fr.indeed.com/',NULL),
-(14,'Stage Développeur Applications Web','Toulouse',16,'2027-03-03','LinkedIn','https://www.linkedin.com/jobs/',NULL),
-(15,'Stagiaire Intégrateur Web & Interfaces Responsive','Rennes',10,'2027-02-15','1jeune1solution','https://1jeune1solution.gouv.fr/emplois',NULL),
-(16,'Stage Développeur Web Junior (HTML5 / CSS3 / PHP 8)','Strasbourg',12,'2027-02-22','HelloWork','https://www.hellowork.com/fr-fr/emplois.html',NULL),
-(17,'Stagiaire Développeur Logiciel & Web','Grenoble',14,'2027-03-01','APEC','https://www.apec.fr/candidat/recherche-emploi.html',NULL),
-(18,'Stage Développeur Web & API REST','Montpellier',12,'2027-02-10','Welcome to the Jungle','https://www.welcometothejungle.com/fr/jobs',NULL),
-(19,'Stagiaire Développeur Web Fullstack','Nice',12,'2027-02-17','Indeed','https://fr.indeed.com/',NULL),
-(20,'Stage Cybersécurité Web & Bonnes Pratiques OWASP','Massy',14,'2027-03-08','LinkedIn','https://www.linkedin.com/jobs/',NULL),
-(21,'Stagiaire Développeur Web / Maintenance Applicative','Clermont-Ferrand',8,'2027-02-01','1jeune1solution','https://1jeune1solution.gouv.fr/emplois',NULL),
-(22,'Stage Développeur Front-End & Accessibilité Web','Annecy',12,'2027-03-01','Welcome to the Jungle','https://www.welcometothejungle.com/fr/jobs',NULL),
-(23,'Stagiaire Développeur Web & Automatisation','La Défense',16,'2027-02-15','APEC','https://www.apec.fr/candidat/recherche-emploi.html',NULL);
-/*!40000 ALTER TABLE `offre` ENABLE KEYS */;
-UNLOCK TABLES;
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
-
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
-
--- Dump completed on 2026-12-16 22:53:45
+INSERT INTO offre (titre, ville, duree_semaines, source, url_externe, logo, date_debut)
+WITH RECURSIVE seq(n) AS (
+    SELECT 1
+    UNION ALL
+    SELECT n + 1 FROM seq WHERE n < 300
+),
+               titres(idx, val) AS (
+                   SELECT 0, 'Stage Développeur Web Fullstack' UNION ALL
+                   SELECT 1, 'Stage Développeur PHP / Symfony' UNION ALL
+                   SELECT 2, 'Stage Développeur Frontend React' UNION ALL
+                   SELECT 3, 'Stage Data Analyst / BI' UNION ALL
+                   SELECT 4, 'Stage Administrateur Systèmes & Réseaux' UNION ALL
+                   SELECT 5, 'Stage Chef de Projet Digital' UNION ALL
+                   SELECT 6, 'Stage Développeur Mobile' UNION ALL
+                   SELECT 7, 'Stage Cybersécurité'
+               ),
+               villes(idx, val) AS (
+                   SELECT 0, 'Paris' UNION ALL
+                   SELECT 1, 'Montreuil' UNION ALL
+                   SELECT 2, 'Lyon' UNION ALL
+                   SELECT 3, 'Marseille' UNION ALL
+                   SELECT 4, 'Bordeaux' UNION ALL
+                   SELECT 5, 'Lille' UNION ALL
+                   SELECT 6, 'Nantes' UNION ALL
+                   SELECT 7, 'Toulouse' UNION ALL
+                   SELECT 8, 'Rennes' UNION ALL
+                   SELECT 9, 'Strasbourg'
+               ),
+               sources(idx, src, logo_file) AS (
+                   SELECT 0, 'LinkedIn', 'linkedin.png' UNION ALL
+                   SELECT 1, 'Indeed', 'indeed.png' UNION ALL
+                   SELECT 2, 'Welcome to the Jungle', 'wttj.png' UNION ALL
+                   SELECT 3, 'APEC', 'apec.png' UNION ALL
+                   SELECT 4, 'HelloWork', 'hellowork.png' UNION ALL
+                   SELECT 5, '1jeune1solution', '1jeune1solution.png'
+               )
+SELECT
+    CONCAT(t.val, ' #', seq.n) AS titre,
+    v.val AS ville,
+    CASE (seq.n % 5)
+        WHEN 0 THEN 8
+        WHEN 1 THEN 10
+        WHEN 2 THEN 12
+        WHEN 3 THEN 16
+        ELSE 24
+        END AS duree_semaines,
+    s.src AS source,
+    CASE s.src
+        WHEN 'LinkedIn' THEN CONCAT('https://www.linkedin.com/jobs/search/?keywords=', REPLACE(t.val, ' ', '+'), '&location=', v.val)
+        WHEN 'Indeed' THEN CONCAT('https://fr.indeed.com/jobs?q=', REPLACE(t.val, ' ', '+'), '&l=', v.val)
+        WHEN 'Welcome to the Jungle' THEN CONCAT('https://www.welcometothejungle.com/fr/jobs?query=', REPLACE(t.val, ' ', '%20'))
+        WHEN 'APEC' THEN CONCAT('https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=', REPLACE(t.val, ' ', '%20'))
+        WHEN 'HelloWork' THEN CONCAT('https://www.hellowork.com/fr-fr/emploi/recherche.html?k=', REPLACE(t.val, ' ', '+'), '&l=', v.val)
+        ELSE CONCAT('https://www.1jeune1solution.gouv.fr/stages?motCle=', REPLACE(t.val, ' ', '%20'))
+        END AS url_externe,
+    s.logo_file AS logo,
+    DATE_ADD('2027-02-01', INTERVAL (seq.n % 120) DAY) AS date_debut
+FROM seq
+         JOIN titres t ON t.idx = (seq.n % 8)
+         JOIN villes v ON v.idx = ((seq.n * 3) % 10)
+    JOIN sources s ON s.idx = ((seq.n * 7) % 6);
