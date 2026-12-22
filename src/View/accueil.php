@@ -14,6 +14,7 @@
     </button>
     <div class="collapse navbar-collapse" id="menu">
         <div class="navbar-nav ms-auto align-items-sm-center gap-sm-3">
+            <a class="nav-link" href="index.php?action=offres">Offres</a>
             <a class="nav-link" href="index.php?action=entreprises">Entreprises</a>
             <a class="nav-link" href="index.php?action=connexion">Se connecter</a>
             <a class="btn btn-outline-dark btn-sm rounded-0" href="index.php?action=choixInscription">Créer un compte</a>
@@ -31,6 +32,7 @@
                     <div class="d-flex flex-wrap justify-content-center gap-2">
                         <a class="btn btn-outline-dark rounded-0 px-4" href="index.php?action=choixInscription">Créer un compte</a>
                         <a class="btn btn-outline-secondary rounded-0 px-4" href="index.php?action=connexion">Se connecter</a>
+                        <a class="btn btn-outline-secondary rounded-0 px-4" href="index.php?action=offres">Voir les offres</a>
                         <a class="btn btn-outline-secondary rounded-0 px-4" href="index.php?action=entreprises">Voir les entreprises</a>
                     </div>
                 </div>

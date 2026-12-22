@@ -42,6 +42,18 @@ switch ($action) {
     case 'tableauDeBord':
         $controller->tableauDeBord();
         break;
+    case 'administration':
+        $controller->administration();
+        break;
+    case 'modifierCompteAdmin':
+        $controller->modifierCompteAdmin();
+        break;
+    case 'enregistrerModificationCompteAdmin':
+        $controller->enregistrerModificationCompteAdmin();
+        break;
+    case 'supprimerCompteAdmin':
+        $controller->supprimerCompteAdmin();
+        break;
     case 'deconnexion':
         $controller->deconnexion();
         break;

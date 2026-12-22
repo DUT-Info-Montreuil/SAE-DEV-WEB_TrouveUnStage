@@ -24,6 +24,7 @@ $fiches = array_map(fn($ent) => $ent->versFiche($nomsDepartements), $entreprises
     </button>
     <div class="collapse navbar-collapse" id="menu">
         <div class="navbar-nav ms-auto align-items-sm-center gap-sm-3">
+            <a class="nav-link" href="index.php?action=offres">Offres</a>
             <a class="nav-link" href="index.php?action=tableauDeBord">Mon espace</a>
             <a class="nav-link" href="index.php?action=deconnexion"><?= e($utilisateur['Prénom']) ?> · Déconnexion</a>
         </div>

@@ -3,6 +3,7 @@
 $estViaIndex = (basename($_SERVER['SCRIPT_NAME'] ?? '') === 'index.php');
 $basePublic = $estViaIndex ? '' : '../../public/';
 $urlBaseOffres = $estViaIndex ? 'index.php?action=offres' : 'liste_offres.php';
+$racine = $estViaIndex ? 'index.php' : '../../public/index.php';
 
 $filtresCourants = [
         'titre'     => trim((string)($_GET['titre'] ?? '')),
@@ -44,11 +45,14 @@ $nbOffres = count($offres);
     </button>
     <div class="collapse navbar-collapse" id="menuOffres">
         <div class="navbar-nav ms-auto align-items-sm-center gap-sm-2">
-            <a class="nav-link active fw-semibold" href="<?= $estViaIndex ? 'index.php?action=offres' : '../../public/index.php?action=offres' ?>">Offres</a>
-            <a class="nav-link" href="<?= $estViaIndex ? 'index.php?action=entreprises' : '../../public/index.php?action=entreprises' ?>">Entreprises</a>
-            <a class="nav-link" href="<?= $estViaIndex ? 'index.php?action=filtres' : '../../public/index.php?action=filtres' ?>">Filtres</a>
-            <a class="nav-link" href="<?= $estViaIndex ? 'index.php?action=connexion' : '../../public/index.php?action=connexion' ?>">Connexion</a>
-            <a class="nav-link" href="<?= $estViaIndex ? 'index.php?action=profil' : '../../public/index.php?action=profil' ?>">Mon espace</a>
+            <a class="nav-link active fw-semibold" href="<?= $racine ?>?action=offres">Offres</a>
+            <a class="nav-link" href="<?= $racine ?>?action=entreprises">Entreprises</a>
+            <?php if (isset($_SESSION['utilisateur'])): ?>
+                <a class="nav-link" href="<?= $racine ?>?action=tableauDeBord">Mon espace</a>
+                <a class="nav-link" href="<?= $racine ?>?action=deconnexion"><?= htmlspecialchars((string)$_SESSION['utilisateur']['Prénom'], ENT_QUOTES, 'UTF-8') ?> · Déconnexion</a>
+            <?php else: ?>
+                <a class="nav-link" href="<?= $racine ?>?action=connexion">Se connecter</a>
+            <?php endif; ?>
         </div>
     </div>
 </nav>

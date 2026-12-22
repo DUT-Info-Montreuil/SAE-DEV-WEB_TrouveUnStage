@@ -13,6 +13,7 @@ USE trouve1stage;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS offre;
 DROP TABLE IF EXISTS Filtre_Entreprise;
 DROP TABLE IF EXISTS Utilisateur;
 DROP TABLE IF EXISTS Entreprise;
@@ -205,7 +206,8 @@ CREATE TABLE IF NOT EXISTS offre (
     duree_semaines INT NULL,
     source VARCHAR(100) NOT NULL,
     url_externe VARCHAR(500) NULL,
-    logo VARCHAR(255) NULL
+    logo VARCHAR(255) NULL,
+    date_debut DATE NULL
     ) ENGINE=InnoDB;
 
 INSERT INTO offre (titre, ville, duree_semaines, source, url_externe, logo, date_debut)
@@ -269,3 +271,10 @@ FROM seq
          JOIN titres t ON t.idx = (seq.n % 8)
          JOIN villes v ON v.idx = ((seq.n * 3) % 10)
     JOIN sources s ON s.idx = ((seq.n * 7) % 6);
+
+
+INSERT INTO Utilisateur
+(MDP, StatutCompte, ADMIN, Nom, `Prénom`, Email, Date_Inscription, Est_Entreprise)
+VALUES
+('motdepasse', 'Actif', TRUE, 'Administrateur', 'Admin',
+ 'admin@trouve1stage.fr', CURDATE(), FALSE);

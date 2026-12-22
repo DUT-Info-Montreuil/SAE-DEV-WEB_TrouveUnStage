@@ -11,6 +11,7 @@
     <a class="navbar-brand m-0" href="index.php"><img src="images/logo.png" alt="Trouve1Stage" height="40"></a>
     <div class="d-flex flex-wrap align-items-center gap-3 small">
         <?php if (!$estEntreprise): ?>
+            <a href="index.php?action=offres">Offres</a>
             <a href="index.php?action=entreprises">Entreprises</a>
         <?php endif; ?>
         <span class="rounded-circle border bg-light d-inline-flex align-items-center justify-content-center fw-bold" style="width:32px;height:32px"><?= e(mb_substr($utilisateur['Prénom'] ?: 'U', 0, 1)) ?></span>
@@ -51,8 +52,12 @@
             <article class="card rounded-0 h-100">
                 <div class="card-body">
                     <h3 class="h5"><?= $estEntreprise ? 'Mes offres' : 'Offres de stage' ?></h3>
-                    <p class="text-secondary"><?= $estEntreprise ? 'La publication des offres sera ajoutée dans un prochain sprint.' : 'La recherche et la consultation des offres seront ajoutées dans un prochain sprint.' ?></p>
-                    <span class="badge text-bg-light border rounded-0 fw-normal p-2">Merge Tourinas oeoeoe</span>
+                    <p class="text-secondary"><?= $estEntreprise ? 'La publication des offres sera ajoutée dans un prochain sprint.' : 'Parcours les offres de stage de plusieurs sites au même endroit et filtre-les par mot-clé, ville, durée ou source.' ?></p>
+                    <?php if ($estEntreprise): ?>
+                        <span class="badge text-bg-light border rounded-0 fw-normal p-2">Prochain sprint</span>
+                    <?php else: ?>
+                        <a class="btn btn-outline-dark btn-sm rounded-0" href="index.php?action=offres">Voir les offres</a>
+                    <?php endif; ?>
                 </div>
             </article>
         </div>

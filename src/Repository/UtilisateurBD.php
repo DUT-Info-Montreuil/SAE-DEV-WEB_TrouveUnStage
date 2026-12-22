@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . '/../Commun/BDD.php';
 require_once __DIR__ . '/../Model/Utilisateur.php';
@@ -8,12 +9,14 @@ class UtilisateurBD extends BDD {
     public function chercherParEmail(string $email): ?Utilisateur {
 
         $requete = self::$pdo->prepare(
-            "SELECT ID, MDP, Nom, `Prénom`, Email, Est_Entreprise, ID_2
-             FROM Utilisateur WHERE Email = ?"
+            "SELECT ID, MDP, Nom, `Prénom`, Email,
+             Est_Entreprise, ADMIN, ID_2
+             FROM Utilisateur
+             WHERE Email = ?"
         );
 
         $requete->execute([$email]);
-        $ligne = $requete->fetch();
+        $ligne = $requete->fetch(PDO::FETCH_ASSOC);
 
         if ($ligne === false) {
             return null;
@@ -57,8 +60,8 @@ class UtilisateurBD extends BDD {
 
         $requete = self::$pdo->prepare(
             "INSERT INTO Utilisateur
-            (MDP, StatutCompte, ADMIN, Nom, `Prénom`, Email, Date_Inscription, Est_Entreprise)
-            VALUES (?, 'Actif', FALSE, ?, ?, ?, ?, FALSE)"
+             (MDP, StatutCompte, ADMIN, Nom, `Prénom`, Email, Date_Inscription, Est_Entreprise)
+             VALUES (?, 'Actif', FALSE, ?, ?, ?, ?, FALSE)"
         );
 
         $requete->execute([
@@ -77,12 +80,12 @@ class UtilisateurBD extends BDD {
 
         try {
 
-            // Ajouter l'entreprise
+            // Ajouter l'entreprise dans la table Entreprise
             $requete = self::$pdo->prepare(
                 "INSERT INTO Entreprise
-                (Nom, SIREN, Siège, Code_Postal, Code_NAF, Email,
-                 Lien_Page_Carrière, Téléphone, Site, Affichable, Est_Active, Code)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, TRUE, ?)"
+                 (Nom, SIREN, `Siège`, Code_Postal, Code_NAF,
+                  Email, `Lien_Page_Carrière`, `Téléphone`, Site, Code)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             );
 
             $requete->execute([
@@ -104,9 +107,9 @@ class UtilisateurBD extends BDD {
             // Ajouter le compte utilisateur lié à cette entreprise
             $requete = self::$pdo->prepare(
                 "INSERT INTO Utilisateur
-                (MDP, StatutCompte, ADMIN, Nom, `Prénom`, Email,
-                 Date_Inscription, Est_Entreprise, ID_2)
-                VALUES (?, 'Actif', FALSE, ?, ?, ?, ?, TRUE, ?)"
+                 (MDP, StatutCompte, ADMIN, Nom, `Prénom`, Email,
+                  Date_Inscription, Est_Entreprise, ID_2)
+                 VALUES (?, 'Actif', FALSE, ?, ?, ?, ?, TRUE, ?)"
             );
 
             $requete->execute([
@@ -135,5 +138,72 @@ class UtilisateurBD extends BDD {
         );
 
         return $requete->fetchAll();
+    }
+
+    // Récupérer tous les utilisateurs
+    public function getTousLesUtilisateurs(): array {
+
+        $requete = self::$pdo->query(
+            "SELECT ID, Nom, `Prénom`, Email, Est_Entreprise, ADMIN
+             FROM Utilisateur
+             ORDER BY ID"
+        );
+
+        return $requete->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Chercher un utilisateur avec son identifiant
+    public function chercherParId(int $id): ?array {
+
+        $requete = self::$pdo->prepare(
+            "SELECT ID, Nom, `Prénom`, Email
+             FROM Utilisateur
+             WHERE ID = ?"
+        );
+
+        $requete->execute([$id]);
+        $utilisateur = $requete->fetch(PDO::FETCH_ASSOC);
+
+        return $utilisateur ?: null;
+    }
+
+    // Vérifier si l'e-mail est utilisé par un autre compte
+    public function emailExistePourAutreCompte(string $email, int $id): bool {
+
+        $requete = self::$pdo->prepare(
+            "SELECT ID FROM Utilisateur
+             WHERE Email = ? AND ID != ?"
+        );
+
+        $requete->execute([$email, $id]);
+
+        return $requete->fetch() !== false;
+    }
+
+    // Modifier un utilisateur
+    public function modifierUtilisateur(
+        int $id,
+        string $nom,
+        string $prenom,
+        string $email
+    ): void {
+
+        $requete = self::$pdo->prepare(
+            "UPDATE Utilisateur
+             SET Nom = ?, `Prénom` = ?, Email = ?
+             WHERE ID = ?"
+        );
+
+        $requete->execute([$nom, $prenom, $email, $id]);
+    }
+
+    // Supprimer un utilisateur
+    public function supprimerUtilisateur(int $id): void {
+
+        $requete = self::$pdo->prepare(
+            "DELETE FROM Utilisateur WHERE ID = ?"
+        );
+
+        $requete->execute([$id]);
     }
 }

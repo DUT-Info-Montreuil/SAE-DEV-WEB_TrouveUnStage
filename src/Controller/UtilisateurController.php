@@ -120,11 +120,19 @@ class UtilisateurController {
 
             $utilisateur = $this->bd->chercherParEmail($email);
 
-            // Le mot de passe saisi est comparé avec le hash enregistré.
+
+
             if ($utilisateur !== null && password_verify($motDePasse, $utilisateur->getMotDePasse())) {
                 $_SESSION['utilisateur'] = $utilisateur->versSession();
+
+                if (!empty($_SESSION['utilisateur']['ADMIN'])) {
+                    $this->rediriger('tableauDeBord');
+                }
+
                 $this->rediriger('tableauDeBord');
             }
+
+
 
             $this->refuser('Adresse e-mail ou mot de passe incorrect.', 'connexion');
         }
@@ -148,4 +156,94 @@ class UtilisateurController {
         session_destroy();
         $this->rediriger('');
     }
+
+    public function administration(): void {
+        exigerConnexion();
+
+        if (empty($_SESSION['utilisateur']['ADMIN'])) {
+            $this->rediriger('tableauDeBord');
+        }
+
+        $utilisateurs = $this->bd->getTousLesUtilisateurs();
+
+        require __DIR__ . '/../View/administration.php';
+    }
+
+    public function modifierCompteAdmin(): void {
+        exigerConnexion();
+
+        if (empty($_SESSION['utilisateur']['ADMIN'])) {
+            $this->rediriger('tableauDeBord');
+        }
+
+        $id = (int)($_GET['id'] ?? 0);
+        $compte = $this->bd->chercherParId($id);
+
+        if ($compte === null) {
+            $this->rediriger('administration');
+        }
+
+        $erreur = $_SESSION['erreur'] ?? '';
+        unset($_SESSION['erreur']);
+
+        require __DIR__ . '/../View/modifier_compte.php';
+    }
+
+    public function enregistrerModificationCompteAdmin(): void {
+        exigerConnexion();
+
+        if (empty($_SESSION['utilisateur']['ADMIN'])) {
+            $this->rediriger('tableauDeBord');
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->rediriger('administration');
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        $nom = trim($_POST['nom'] ?? '');
+        $prenom = trim($_POST['prenom'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+
+        if ($nom === '' || $prenom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $_SESSION['erreur'] = 'Vérifie les informations du compte.';
+            header('Location: index.php?action=modifierCompteAdmin&id=' . $id);
+            exit;
+        }
+
+        if ($this->bd->emailExistePourAutreCompte($email, $id)) {
+            $_SESSION['erreur'] = 'Cette adresse e-mail est déjà utilisée.';
+            header('Location: index.php?action=modifierCompteAdmin&id=' . $id);
+            exit;
+        }
+
+        $this->bd->modifierUtilisateur($id, $nom, $prenom, $email);
+
+        $this->rediriger('administration');
+    }
+
+    public function supprimerCompteAdmin(): void {
+        exigerConnexion();
+
+        if (empty($_SESSION['utilisateur']['ADMIN'])) {
+            $this->rediriger('tableauDeBord');
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->rediriger('administration');
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+
+        // Empêche l'administrateur de supprimer son propre compte.
+        if ($id === (int)$_SESSION['utilisateur']['ID']) {
+            $this->rediriger('administration');
+        }
+
+        $this->bd->supprimerUtilisateur($id);
+
+        $this->rediriger('administration');
+    }
+
+
 }
