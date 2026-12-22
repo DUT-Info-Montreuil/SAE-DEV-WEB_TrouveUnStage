@@ -14,6 +14,9 @@
             <a href="index.php?action=offres">Offres</a>
             <a href="index.php?action=entreprises">Entreprises</a>
         <?php endif; ?>
+        <?php if (!empty($utilisateur['ADMIN'])): ?>
+            <a class="fw-bold" href="index.php?action=administration">Gestion des comptes</a>
+        <?php endif; ?>
         <span class="rounded-circle border bg-light d-inline-flex align-items-center justify-content-center fw-bold" style="width:32px;height:32px"><?= e(mb_substr($utilisateur['Prénom'] ?: 'U', 0, 1)) ?></span>
         <span><?= e($utilisateur['Prénom'] . ' ' . $utilisateur['Nom']) ?></span>
         <a href="index.php?action=deconnexion">Déconnexion</a>
@@ -39,6 +42,18 @@
     </section>
 
     <div class="row g-3 mt-2">
+        <?php if (!empty($utilisateur['ADMIN'])): ?>
+        <div class="col-12">
+            <article class="card rounded-0 border-dark h-100">
+                <div class="card-body">
+                    <span class="small fw-bold text-secondary">ADMINISTRATION</span>
+                    <h3 class="h5 mt-2">Gestion des comptes</h3>
+                    <p class="text-secondary">Consulte tous les comptes inscrits, modifie leurs informations ou supprime-les.</p>
+                    <a class="btn btn-dark btn-sm rounded-0" href="index.php?action=administration">Gérer les comptes</a>
+                </div>
+            </article>
+        </div>
+        <?php endif; ?>
         <div class="col-md-6">
             <article class="card rounded-0 h-100">
                 <div class="card-body">

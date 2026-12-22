@@ -68,7 +68,7 @@
 
         <label>Prénom</label>
         <input type="text" name="prenom"
-               value="<?= e($compte['Prenom']) ?>" required>
+               value="<?= e($compte['Prénom']) ?>" required>
 
         <label>Email</label>
         <input type="email" name="email"

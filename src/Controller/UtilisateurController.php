@@ -124,11 +124,6 @@ class UtilisateurController {
 
             if ($utilisateur !== null && password_verify($motDePasse, $utilisateur->getMotDePasse())) {
                 $_SESSION['utilisateur'] = $utilisateur->versSession();
-
-                if (!empty($_SESSION['utilisateur']['ADMIN'])) {
-                    $this->rediriger('tableauDeBord');
-                }
-
                 $this->rediriger('tableauDeBord');
             }
 

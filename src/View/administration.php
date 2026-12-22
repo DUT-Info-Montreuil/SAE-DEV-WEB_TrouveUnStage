@@ -113,7 +113,7 @@ if (empty($_SESSION['utilisateur']['ADMIN'])) {
         <tr>
             <td><?= e($utilisateur['ID']) ?></td>
             <td><?= e($utilisateur['Nom'] ?? '') ?></td>
-            <td><?= e($utilisateur['Prenom'] ?? '') ?></td>
+            <td><?= e($utilisateur['Prénom'] ?? '') ?></td>
             <td><?= e($utilisateur['Email']) ?></td>
 
             <td>
