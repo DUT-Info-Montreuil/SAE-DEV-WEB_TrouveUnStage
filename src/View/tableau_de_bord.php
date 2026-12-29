@@ -1,3 +1,7 @@
+<?php
+$estAdmin = !empty($estAdmin) || !empty($utilisateur['ADMIN']) || !empty($_SESSION['utilisateur']['ADMIN']);
+$roleLabel = $estAdmin ? 'ADMINISTRATEUR' : ($estEntreprise ? 'ENTREPRISE' : 'ÉTUDIANT');
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,8 +18,9 @@
             <a href="index.php?action=offres">Offres</a>
             <a href="index.php?action=entreprises">Entreprises</a>
         <?php endif; ?>
-        <?php if (!empty($utilisateur['ADMIN'])): ?>
-            <a class="fw-bold" href="index.php?action=administration">Gestion des comptes</a>
+        <?php if ($estAdmin): ?>
+            <a class="fw-bold" href="index.php?action=administration&type=etudiant">Comptes étudiants</a>
+            <a class="fw-bold" href="index.php?action=administration&type=entreprise">Comptes entreprises</a>
         <?php endif; ?>
         <span class="rounded-circle border bg-light d-inline-flex align-items-center justify-content-center fw-bold" style="width:32px;height:32px"><?= e(mb_substr($utilisateur['Prénom'] ?: 'U', 0, 1)) ?></span>
         <span><?= e($utilisateur['Prénom'] . ' ' . $utilisateur['Nom']) ?></span>
@@ -35,25 +40,36 @@
 
     <section class="card rounded-0">
         <div class="card-body p-4">
-            <span class="small fw-bold text-secondary"><?= $estEntreprise ? 'ESPACE ENTREPRISE' : 'ESPACE ÉTUDIANT' ?></span>
-            <h2 class="h4 my-3"><?= $estEntreprise ? 'Bienvenue dans votre espace entreprise.' : 'Prêt à trouver ta prochaine expérience ?' ?></h2>
-            <p class="mb-0"><?= $estEntreprise ? 'Ton compte entreprise est créé. Les prochaines fonctionnalités permettront de publier et gérer tes offres de stage.' : 'Ton compte étudiant est créé. Les prochaines fonctionnalités permettront de compléter ton profil et de consulter les offres de stage.' ?></p>
+            <span class="small fw-bold text-secondary">ESPACE <?= $roleLabel ?></span>
+            <h2 class="h4 my-3"><?= $estAdmin ? 'Administration de Trouve1Stage.' : ($estEntreprise ? 'Bienvenue dans votre espace entreprise.' : 'Prêt à trouver ta prochaine expérience ?') ?></h2>
+            <p class="mb-0"><?= $estAdmin ? 'Gère les comptes étudiants et entreprises inscrits sur la plateforme.' : ($estEntreprise ? 'Ton compte entreprise est créé. Les prochaines fonctionnalités permettront de publier et gérer tes offres de stage.' : 'Ton compte étudiant est créé. Les prochaines fonctionnalités permettront de compléter ton profil et de consulter les offres de stage.') ?></p>
         </div>
     </section>
 
     <div class="row g-3 mt-2">
-        <?php if (!empty($utilisateur['ADMIN'])): ?>
-        <div class="col-12">
-            <article class="card rounded-0 border-dark h-100">
-                <div class="card-body">
-                    <span class="small fw-bold text-secondary">ADMINISTRATION</span>
-                    <h3 class="h5 mt-2">Gestion des comptes</h3>
-                    <p class="text-secondary">Consulte tous les comptes inscrits, modifie leurs informations ou supprime-les.</p>
-                    <a class="btn btn-dark btn-sm rounded-0" href="index.php?action=administration">Gérer les comptes</a>
-                </div>
-            </article>
-        </div>
+        <?php if ($estAdmin): ?>
+            <div class="col-md-6">
+                <article class="card rounded-0 border-dark h-100">
+                    <div class="card-body">
+                        <span class="small fw-bold text-secondary">ADMINISTRATION</span>
+                        <h3 class="h5 mt-2">Gestion des comptes étudiants</h3>
+                        <p class="text-secondary">Consulte, modifie ou supprime les comptes étudiants inscrits.</p>
+                        <a class="btn btn-dark btn-sm rounded-0" href="index.php?action=administration&type=etudiant">Gérer les étudiants</a>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6">
+                <article class="card rounded-0 border-dark h-100">
+                    <div class="card-body">
+                        <span class="small fw-bold text-secondary">ADMINISTRATION</span>
+                        <h3 class="h5 mt-2">Gestion des comptes entreprises</h3>
+                        <p class="text-secondary">Consulte, modifie ou supprime les comptes entreprises inscrits.</p>
+                        <a class="btn btn-dark btn-sm rounded-0" href="index.php?action=administration&type=entreprise">Gérer les entreprises</a>
+                    </div>
+                </article>
+            </div>
         <?php endif; ?>
+
         <div class="col-md-6">
             <article class="card rounded-0 h-100">
                 <div class="card-body">
@@ -63,6 +79,7 @@
                 </div>
             </article>
         </div>
+
         <div class="col-md-6">
             <article class="card rounded-0 h-100">
                 <div class="card-body">
@@ -76,25 +93,26 @@
                 </div>
             </article>
         </div>
+
         <?php if (!$estEntreprise): ?>
-        <div class="col-md-6">
-            <article class="card rounded-0 h-100">
-                <div class="card-body">
-                    <h3 class="h5">Entreprises</h3>
-                    <p class="text-secondary">Recherche les entreprises à contacter, même sans offre publiée, et filtre-les par téléphone, e-mail ou département.</p>
-                    <a class="btn btn-outline-dark btn-sm rounded-0" href="index.php?action=entreprises">Rechercher une entreprise</a>
-                </div>
-            </article>
-        </div>
-        <div class="col-md-6">
-            <article class="card rounded-0 h-100">
-                <div class="card-body">
-                    <h3 class="h5">Mes filtres</h3>
-                    <p class="text-secondary">Retrouve, modifie ou supprime les filtres que tu as enregistrés pour la recherche d'entreprises.</p>
-                    <a class="btn btn-outline-dark btn-sm rounded-0" href="index.php?action=filtres">Gérer mes filtres</a>
-                </div>
-            </article>
-        </div>
+            <div class="col-md-6">
+                <article class="card rounded-0 h-100">
+                    <div class="card-body">
+                        <h3 class="h5">Entreprises</h3>
+                        <p class="text-secondary">Recherche les entreprises à contacter, même sans offre publiée, et filtre-les par téléphone, e-mail ou département.</p>
+                        <a class="btn btn-outline-dark btn-sm rounded-0" href="index.php?action=entreprises">Rechercher une entreprise</a>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6">
+                <article class="card rounded-0 h-100">
+                    <div class="card-body">
+                        <h3 class="h5">Mes filtres</h3>
+                        <p class="text-secondary">Retrouve, modifie ou supprime les filtres que tu as enregistrés pour la recherche d'entreprises.</p>
+                        <a class="btn btn-outline-dark btn-sm rounded-0" href="index.php?action=filtres">Gérer mes filtres</a>
+                    </div>
+                </article>
+            </div>
         <?php endif; ?>
     </div>
 </main>

@@ -159,7 +159,8 @@ class UtilisateurController {
             $this->rediriger('tableauDeBord');
         }
 
-        $utilisateurs = $this->bd->getTousLesUtilisateurs();
+        $type = ($_GET['type'] ?? 'etudiant') === 'entreprise' ? 'entreprise' : 'etudiant';
+        $utilisateurs = $this->bd->getUtilisateursParType($type);
 
         require __DIR__ . '/../View/administration.php';
     }

@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../Commun/BDD.php';
 require_once __DIR__ . '/../Model/Utilisateur.php';
@@ -140,17 +139,25 @@ class UtilisateurBD extends BDD {
         return $requete->fetchAll();
     }
 
-    // Récupérer tous les utilisateurs
-    public function getTousLesUtilisateurs(): array {
+    // Récupérer les utilisateurs filtrés par type ('etudiant' ou 'entreprise')
+    public function getUtilisateursParType(string $type): array {
 
-        $requete = self::$pdo->query(
-            "SELECT ID, Nom, `Prénom`, Email, Est_Entreprise, ADMIN
-             FROM Utilisateur
-             ORDER BY ID"
-        );
+        if ($type === 'entreprise') {
+            $sql = "SELECT ID, Nom, `Prénom`, Email, Est_Entreprise, ADMIN
+                FROM Utilisateur
+                WHERE Est_Entreprise = TRUE AND ADMIN = FALSE
+                ORDER BY ID";
+        } else {
+            $sql = "SELECT ID, Nom, `Prénom`, Email, Est_Entreprise, ADMIN
+                FROM Utilisateur
+                WHERE Est_Entreprise = FALSE AND ADMIN = FALSE
+                ORDER BY ID";
+        }
 
+        $requete = self::$pdo->query($sql);
         return $requete->fetchAll(PDO::FETCH_ASSOC);
     }
+
 
     // Chercher un utilisateur avec son identifiant
     public function chercherParId(int $id): ?array {
