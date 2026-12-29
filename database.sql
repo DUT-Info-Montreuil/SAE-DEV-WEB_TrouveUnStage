@@ -276,5 +276,5 @@ FROM seq
 INSERT INTO Utilisateur
 (MDP, StatutCompte, ADMIN, Nom, `Prénom`, Email, Date_Inscription, Est_Entreprise)
 VALUES
-('motdepasse', 'Actif', TRUE, 'Administrateur', 'Admin',
+('$2y$10$yPAyYZLZMkbtthjD4uiXXe/XxmuKCkiCA6JBidGsWNr.uKoDOVkHS', 'Actif', TRUE, 'Administrateur', 'Admin',
  'admin@trouve1stage.fr', CURDATE(), FALSE);

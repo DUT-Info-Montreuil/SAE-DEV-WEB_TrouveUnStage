@@ -124,11 +124,6 @@ class UtilisateurController {
 
             if ($utilisateur !== null && password_verify($motDePasse, $utilisateur->getMotDePasse())) {
                 $_SESSION['utilisateur'] = $utilisateur->versSession();
-
-                if (!empty($_SESSION['utilisateur']['ADMIN'])) {
-                    $this->rediriger('tableauDeBord');
-                }
-
                 $this->rediriger('tableauDeBord');
             }
 
@@ -164,7 +159,8 @@ class UtilisateurController {
             $this->rediriger('tableauDeBord');
         }
 
-        $utilisateurs = $this->bd->getTousLesUtilisateurs();
+        $type = ($_GET['type'] ?? 'etudiant') === 'entreprise' ? 'entreprise' : 'etudiant';
+        $utilisateurs = $this->bd->getUtilisateursParType($type);
 
         require __DIR__ . '/../View/administration.php';
     }

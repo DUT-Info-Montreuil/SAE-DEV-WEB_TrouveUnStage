@@ -1,16 +1,20 @@
-
 <?php
 if (empty($_SESSION['utilisateur']['ADMIN'])) {
     header('Location: index.php?action=tableauDeBord');
     exit;
 }
-?>
 
+$type = ($type ?? 'etudiant') === 'entreprise' ? 'entreprise' : 'etudiant';
+$titre = ($type === 'entreprise') ? 'Gestion des comptes entreprises' : 'Gestion des comptes étudiants';
+$description = ($type === 'entreprise')
+        ? 'Voici tous les comptes entreprises inscrits sur Trouve1Stage.'
+        : 'Voici tous les comptes étudiants inscrits sur Trouve1Stage.';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Gestion des comptes - Trouve1Stage</title>
+    <title><?= e($titre) ?> - Trouve1Stage</title>
 
     <style>
         body {
@@ -92,9 +96,9 @@ if (empty($_SESSION['utilisateur']['ADMIN'])) {
 
 <body>
 
-<h1>Gestion des comptes</h1>
+<h1><?= e($titre) ?></h1>
 
-<p>Voici tous les comptes inscrits sur Trouve1Stage.</p>
+<p><?= e($description) ?></p>
 
 <table>
     <thead>
@@ -113,7 +117,7 @@ if (empty($_SESSION['utilisateur']['ADMIN'])) {
         <tr>
             <td><?= e($utilisateur['ID']) ?></td>
             <td><?= e($utilisateur['Nom'] ?? '') ?></td>
-            <td><?= e($utilisateur['Prenom'] ?? '') ?></td>
+            <td><?= e($utilisateur['Prénom'] ?? '') ?></td>
             <td><?= e($utilisateur['Email']) ?></td>
 
             <td>
@@ -130,7 +134,7 @@ if (empty($_SESSION['utilisateur']['ADMIN'])) {
                 <div class="actions">
 
                     <a class="modifier"
-                       href="index.php?action=modifierCompteAdmin&id=<?= e($utilisateur['ID']) ?>">
+                       href="index.php?action=modifierCompteAdmin&id=<?= e($utilisateur['ID']) ?>&type=<?= e($type) ?>">
                         Modifier
                     </a>
 
@@ -142,6 +146,8 @@ if (empty($_SESSION['utilisateur']['ADMIN'])) {
 
                             <input type="hidden" name="id"
                                    value="<?= e($utilisateur['ID']) ?>">
+                            <input type="hidden" name="type"
+                                   value="<?= e($type) ?>">
 
                             <button class="supprimer" type="submit">
                                 Supprimer

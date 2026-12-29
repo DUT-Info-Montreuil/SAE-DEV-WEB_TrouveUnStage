@@ -3,7 +3,7 @@
 $hote = 'localhost';
 $base = 'trouve1stage';
 $utilisateur = 'root';
-$motDePasse = '';
+$motDePasse = 'Amine';
 
 try {
     $pdo = new PDO(

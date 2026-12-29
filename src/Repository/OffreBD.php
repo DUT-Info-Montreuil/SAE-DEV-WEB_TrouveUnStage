@@ -6,6 +6,28 @@ use Model\Offre;
 
 class OffreBD extends BDD
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->creerTableSiAbsente();
+    }
+
+    // Si la table "offre" manque (ancienne base), on la crée à partir de database.sql
+    private function creerTableSiAbsente(): void
+    {
+        if (self::$pdo->query("SHOW TABLES LIKE 'offre'")->fetch()) {
+            return;
+        }
+
+        $sql = file_get_contents(__DIR__ . '/../../database.sql');
+        $debut = strpos($sql, 'CREATE TABLE IF NOT EXISTS offre');
+        $fin = strpos($sql, 'INSERT INTO Utilisateur', $debut);
+        [$creation, $insertion] = explode('ENGINE=InnoDB;', substr($sql, $debut, $fin - $debut));
+
+        self::$pdo->exec($creation . 'ENGINE=InnoDB');
+        self::$pdo->exec(rtrim(trim($insertion), ';'));
+    }
+
     /**
      * Retourne toutes les offres sous forme d'objets Offre
      * @return Offre[]
